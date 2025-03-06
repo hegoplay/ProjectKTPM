@@ -1,13 +1,19 @@
+server:
+  port: 8180
+
 spring:
   application:
-    name: demo-keycloak
+    name: demo-keycloak 
     
   security:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: "http://localhost:8180/realms/test-connection/protocol/openid-connect/certs"
-
+          jwk-set-uri: ${JWK-URI:http://localhost:8080/realms/test-keycloak-security/protocol/openid-connect/certs}
+logging:
+  level:
+    root: INFO 
+      
 cors:
   allowed-origins:
     - http://localhost:8080
@@ -17,3 +23,4 @@ cors:
     - POST
     - PUT
     - DELETE
+
