@@ -3,8 +3,8 @@ server:
 
 spring:
   application:
-    name: demo-keycloak 
-    
+    name: demo-keycloak
+
   security:
     oauth2:
       resourceserver:
@@ -12,15 +12,42 @@ spring:
           jwk-set-uri: ${JWK-URI:http://localhost:8080/realms/test-keycloak-security/protocol/openid-connect/certs}
 logging:
   level:
-    root: INFO 
+    root: INFO
+  pattern:
+    level: "%5p [${spring.application.name},%X{trace_id},%X{span_id}]"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    shutdown:
+      access: unrestricted
+    health:
+      probes:
+        enabled: true
+  health:
+    readinessstate:
+      enabled: true
+    livenessstate:
+      enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: "demo"
+    description: "Demo keycloak"
+    version: "1.0.0"
       
 cors:
   allowed-origins:
     - http://localhost:8080
-    - '*'
+    - "*"
   allowed-methods:
     - GET
     - POST
     - PUT
     - DELETE
-

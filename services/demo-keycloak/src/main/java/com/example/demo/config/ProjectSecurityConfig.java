@@ -61,8 +61,9 @@ public class ProjectSecurityConfig {
         	.securityContextRepository(NoOpServerSecurityContextRepository.getInstance()) // Tránh lưu session
             .csrf(Customizer.withDefaults())
             .authorizeExchange(authorize -> authorize
-                .anyExchange().authenticated()
-            );
+                    .pathMatchers("/actuator/**").permitAll() // Mở quyền truy cập Actuator
+                    .anyExchange().authenticated()
+                );
         http.oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(reactiveJwtConverter)));
         return http.build();
     }
