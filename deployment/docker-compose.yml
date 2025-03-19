@@ -1,47 +1,5 @@
 services:
-  keycloak:
-    image: hegoplay/keycloak
-    command:
-      - start-dev
-      - --import-realm
-    environment:
-      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
-      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
-      KC_HEALTH_ENABLED: true
-      KC_METRICS_ENABLED: true
-      DB_VENDOR: h2
-      # OTEL_SERVICE_NAME: "keycloak"
-      # KC_FEATURES: health
-    healthcheck:
-      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:9000/health/live']
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 10s
-    extends:
-      file: common-config.yml
-      service: network-deploy-service
-
-    ports:
-      - "8080:8080"
   
-  test-service:
-    build:
-      context: ../services/demo-keycloak
-      dockerfile: Dockerfile
-    image: hegoplay/test-service
-    environment:
-      SERVER_PORT: 8180
-      JWK-URI: http://keycloak:8080/realms/test-keycloak-security/protocol/openid-connect/certs
-      OTEL_SERVICE_NAME: "configserver"
-    depends_on:
-      keycloak:
-        condition: service_healthy
-    ports:
-      - "8180:8180"
-    extends:
-      file: common-config.yml
-      service: microservice-base-config
   read:
     image: grafana/loki:latest
     command: "-config.file=/etc/loki/config.yaml -target=read"
@@ -260,6 +218,66 @@ services:
     extends:
       file: common-config.yml
       service: network-deploy-service
+  keycloak:
+    image: hegoplay/keycloak
+    command:
+      - start-dev
+      - --import-realm
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HEALTH_ENABLED: true
+      KC_METRICS_ENABLED: true
+      DB_VENDOR: h2
+      # OTEL_SERVICE_NAME: "keycloak"
+      # KC_FEATURES: health
+    healthcheck:
+      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:9000/health/live']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+
+    ports:
+      - "8080:8080"
+  mysql:
+    image: mysql:9.2.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - ../services/mysql:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "--password=$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    ports:
+      - "3306:3306"
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+  test-service:
+    build:
+      context: ../services/demo-keycloak
+      dockerfile: Dockerfile
+    image: hegoplay/test-service
+    environment:
+      SERVER_PORT: 8180
+      JWK-URI: http://keycloak:8080/realms/test-keycloak-security/protocol/openid-connect/certs
+      OTEL_SERVICE_NAME: "configserver"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    ports:
+      - "8180:8180"
+    extends:
+      file: common-config.yml
+      service: microservice-base-config
+
 
 networks:
   e-commerce:
