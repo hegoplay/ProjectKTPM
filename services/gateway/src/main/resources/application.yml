@@ -4,6 +4,11 @@ server:
 spring:
   application:
     name: demo-keycloak
+  cloud:
+    gateway:
+      mvc:
+        routes:
+          
 
   security:
     oauth2:
@@ -51,3 +56,21 @@ cors:
     - POST
     - PUT
     - DELETE
+    
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      productCircuitBreaker:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10000
+        permittedNumberOfCallsInHalfOpenState: 5
+        registerHealthIndicator: true
+        allowHealthIndicatorToFail: true

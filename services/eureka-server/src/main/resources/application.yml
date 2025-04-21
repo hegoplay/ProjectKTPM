@@ -1,0 +1,18 @@
+server:
+  port: 8761
+  
+spring:
+  application:
+    name: eureka-server
+
+eureka:
+  client:
+    register-with-eureka: false # Không đăng ký chính nó như một client
+    fetch-registry: false # Không lấy registry từ server khác
+    service-url:
+      defaultZone: http://localhost:8761/eureka/ # URL của Eureka Server
+#  instance:
+#      prefer-ip-address: true # Dùng IP thay vì hostname
+#      instance-id: ${spring.application.name}:${random.value} # ID duy nhất cho instance
+  server:
+    enable-self-preservation: false # (Tùy chọn) Tắt chế độ tự bảo vệ trong môi trường dev
