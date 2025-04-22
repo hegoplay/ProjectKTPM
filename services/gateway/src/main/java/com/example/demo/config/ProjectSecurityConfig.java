@@ -75,7 +75,7 @@ public class ProjectSecurityConfig {
 			.csrf(c -> c.disable())
 			.authorizeHttpRequests(authorize -> authorize
 				.requestMatchers("/actuator/**").permitAll() // Mở quyền truy cập Actuator
-				.anyRequest().authenticated()
+				.anyRequest().permitAll() 
 			);
 		http.oauth2ResourceServer(oauth2 -> oauth2
 			.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)));
