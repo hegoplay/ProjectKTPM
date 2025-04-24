@@ -1,7 +1,10 @@
 package iuh.fit.se.service;
 
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.codec.multipart.FilePart;
+
+import reactor.core.publisher.Mono;
 
 public interface ThirdPartyService {
-	public String uploadFile(MultipartFile file);
+	Mono<String> uploadFile(FilePart file);
+	Mono<Void> deleteFile(String fileKey); // Thêm phương thức xóa file
 }

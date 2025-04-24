@@ -1,7 +1,14 @@
 package iuh.fit.se.service;
 
-import iuh.fit.se.model.dto.CreateProductRequestDto;
+import iuh.fit.se.model.dto.product.ProductCreateRequestDto;
+import iuh.fit.se.model.dto.product.ProductResponseDto;
+import iuh.fit.se.model.dto.product.ProductUpdateRequestDto;
+import reactor.core.publisher.Mono;
 
 public interface ProductService {
-	void createProduct(CreateProductRequestDto dto);
+	Mono<ProductResponseDto> createProduct(ProductCreateRequestDto dto);
+	Mono<ProductResponseDto> getProductById(String id);
+	Mono<Void> updateProduct(String id, ProductUpdateRequestDto dto);
+	Mono<Void> deleteProduct(String id);
+	Mono<Void> toggleHideProduct(String id,boolean isHide);
 }

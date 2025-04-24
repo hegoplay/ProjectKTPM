@@ -1,39 +1,92 @@
 package iuh.fit.se.model;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttribute;
-import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
-import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
 @FieldDefaults(level = lombok.AccessLevel.PRIVATE)
-@DynamoDbBean
+@Document(collection = "products")
 public class Product {
-	String id;
-	String name;
+	
+	@Id
+	String productId;
+	@Indexed
+	String productName;
 	Double price;
 	Integer stock;
 	String description;
-	List<String> category;
+	List<String> firstCategories;
+	List<String> secondCategories;
 	String vendorId;
 	Images images;
-
-	@DynamoDbPartitionKey
-	@DynamoDbAttribute("id")
-	public String getId() {
-		return id;
-	}
+	String brand;
+	boolean isShow;
 	
+	@CreatedDate
+    @Field("created_at")
+    LocalDateTime createdAt;
+
+    @LastModifiedDate
+    @Field("updated_at")
+    LocalDateTime updatedAt;
+
+	public void addImage(String image) {
+		if (images == null) {
+			images = new Images();
+		}
+		images.addImage(image);
+	}
+	public void removeImage(String image) {
+		if (images != null) {
+			images.removeImage(image);
+		}
+	}
+	public void addVideo(String video) {
+		if (images == null) {
+			images = new Images();
+		}
+		images.setVideo(video);
+	}
+	public void removeVideo() {
+		if (images != null) {
+			images.setVideo(null);
+		}
+	}
+	public void addCoverImage(String coverImage) {
+		if (images == null) {
+			images = new Images();
+		}
+		images.setCoverImage(coverImage);
+	}
+	public void removeCoverImage() {
+		if (images != null) {
+			images.setCoverImage(null);
+		}
+	}
+	public void increaseStock(int quantity) {
+		this.stock += quantity;
+	}
+	public void decreaseStock(int quantity) {
+		this.stock -= quantity;
+		if (this.stock < 0) {
+			this.stock = 0;
+		}
+	}
 }
+

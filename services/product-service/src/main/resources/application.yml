@@ -1,24 +1,58 @@
 spring:
   application:
     name: product-service
+  codec:
+      max-in-memory-size: 20MB  # Giới hạn bộ nhớ tối đa cho dữ liệu multipart
   servlet:
     multipart:
       max-file-size: 10MB
-      max-request-size: 10MB
+      max-request-size: 40MB
  
   config:
     import:
       configserver:http://localhost:8888
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/product-service
+      database: product-service
+eureka:
+  client:
+    register-with-eureka: true # Không đăng ký chính nó như một client
+    fetch-registry: true # Không lấy registry từ server khác
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+      prefer-ip-address: true # Use IP address instead of hostname
+      instance-id: ${spring.application.name}:${server.port} # Unique instance ID
 #  cloud:
 #    config:
-      
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    shutdown:
+      access: unrestricted
+    health:
+      probes:
+        enabled: true
+  health:
+    readinessstate:
+      enabled: true
+    livenessstate:
+      enabled: true
+  info:
+    env:
+      enabled: true
 
 server: 
-  port: 3001
-#logging.level.root=INFO
-# JWT
-#jwt.secret=${JWT_SECRET:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx}
+  port: 8000
 
-
+info:
+  app:
+    name: "product-service"
+    description: "Product service for Cloning shopee"
+    version: "1.0.0"
 
 

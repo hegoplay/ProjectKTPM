@@ -6,9 +6,15 @@ spring:
     name: demo-keycloak
   cloud:
     gateway:
-      mvc:
-        routes:
-          
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: product-service-route
+          uri: lb://PRODUCT-SERVICE
+          predicates:
+            - Path=/api/products/**
 
 #  security:
 #    oauth2:
