@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: review-service
+  config:
+      import:
+        configserver:http://localhost:8888
+  data:
+      mongodb:
+        uri: mongodb://localhost:27018/review-service
+        database: review-service
+        auto-index-creation: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    shutdown:
+      access: unrestricted
+    health:
+      probes:
+        enabled: true
+  health:
+    readinessstate:
+      enabled: true
+    livenessstate:
+      enabled: true
+  info:
+    env:
+      enabled: true
+      
+server:
+  port: 8001
+  
+info:
+  app:
+    name: "review-service"
+    description: "Review service for Cloning shopee"
+    version: "1.0.0"
