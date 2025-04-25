@@ -1,6 +1,8 @@
 package iuh.fit.se.controller;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -12,12 +14,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import iuh.fit.se.model.dto.CustomPage;
 import iuh.fit.se.model.dto.product.ProductCreateRequestDto;
 import iuh.fit.se.model.dto.product.ProductResponseDto;
 import iuh.fit.se.model.dto.product.ProductUpdateAvgRatingRequestDto;
 import iuh.fit.se.model.dto.product.ProductUpdateRequestDto;
+import iuh.fit.se.model.dto.product.SearchCriteria;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
@@ -61,7 +66,6 @@ public class ProductController {
 	                    .header("X-Updated-By", "product-service")
 	                    .build()));
 	}
-	
 	@PutMapping(value = "/{id}/hide")
 	public Mono<ResponseEntity<Void>> hideProduct(@PathVariable String id) {
 		return productService.toggleHideProduct(id,false)
@@ -91,4 +95,22 @@ public class ProductController {
 	                    .header("X-Updated-Avg-Rating-By", "product-service")
 	                    .build()));
 	}
+	
+	@GetMapping("/search")
+    public Mono<CustomPage<ProductResponseDto>> timKiemSanPham(
+            @RequestParam String productName,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(required = false) Boolean isNew ,
+            @RequestParam(required = false) Double minRating,
+            @RequestParam(required = false) String sortKey,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "60") int size) {
+
+		SearchCriteria criteria = new SearchCriteria(productName, minPrice, maxPrice, isNew, minRating, sortKey);
+
+        Pageable pageable = PageRequest.of(page, size);
+        return productService.searchProducts(criteria, pageable);
+    }
+	
 }

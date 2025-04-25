@@ -1,21 +1,39 @@
 package iuh.fit.se.serviceImpl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
 import iuh.fit.se.mapper.ProductMapper;
 import iuh.fit.se.model.Images;
 import iuh.fit.se.model.Product;
+import iuh.fit.se.model.dto.CustomPage;
+import iuh.fit.se.model.dto.filter.BaseProductFilter;
+import iuh.fit.se.model.dto.filter.PriceRangeFilter;
+import iuh.fit.se.model.dto.filter.ProductFilter;
+import iuh.fit.se.model.dto.filter.ProductNewFilter;
+import iuh.fit.se.model.dto.filter.RatingFilter;
 import iuh.fit.se.model.dto.product.ProductCreateRequestDto;
 import iuh.fit.se.model.dto.product.ProductResponseDto;
 import iuh.fit.se.model.dto.product.ProductUpdateRequestDto;
+import iuh.fit.se.model.dto.product.SearchCriteria;
+import iuh.fit.se.model.dto.sort.BestSellingSortStrategy;
+import iuh.fit.se.model.dto.sort.CreatedSortStrategy;
+import iuh.fit.se.model.dto.sort.PriceSortStrategy;
+import iuh.fit.se.model.dto.sort.SortStrategy;
 import iuh.fit.se.repo.ProductRepository;
 import iuh.fit.se.service.ProductService;
 import iuh.fit.se.service.ThirdPartyService;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
@@ -29,6 +47,17 @@ public class ProductServiceImpl implements ProductService {
 	private final ThirdPartyService thirdPartyService;
 	private final ProductRepository productRepository;
 	private final ProductMapper productMapper;
+	private Map<String, SortStrategy> sortStrategies;
+	private final ReactiveMongoTemplate mongoTemplate;
+	
+	@PostConstruct
+    public void initSortStrategies() {
+        sortStrategies = new HashMap<>();
+        sortStrategies.put("latest", new CreatedSortStrategy(false));
+        sortStrategies.put("best_selling", new BestSellingSortStrategy());
+        sortStrategies.put("price_asc", new PriceSortStrategy(true));
+        sortStrategies.put("price_desc", new PriceSortStrategy(false));
+    }
 
 	@Override
 	public Mono<ProductResponseDto> createProduct(ProductCreateRequestDto dto) {
@@ -218,6 +247,57 @@ public class ProductServiceImpl implements ProductService {
 				}).map(this::mapProductToResponseDto);
 	}
 	
+	@Override
+	public Mono<CustomPage<ProductResponseDto>> searchProducts(SearchCriteria criteria, Pageable pageable) {
+		Query query = new Query();
+        query.addCriteria(Criteria.where("productName").regex(criteria.productName(), "i"));
+        query.addCriteria(Criteria.where("isShow").is(true));
+        
+        // Apply filters using Decorator pattern
+        ProductFilter filter = new BaseProductFilter();
+        if (criteria.minPrice() != null && criteria.maxPrice() != null) {
+            filter = new PriceRangeFilter(filter, criteria.minPrice(), criteria.maxPrice());
+        }
+        if (criteria.isNew() != null) {
+            filter = new ProductNewFilter(filter, criteria.isNew());
+        }
+        if (criteria.minRating() != null) {
+            filter = new RatingFilter(filter, criteria.minRating());
+        }
+
+        query = filter.applyFilter(query);
+
+        // Apply sorting using Strategy pattern
+        if (criteria.sort() != null && sortStrategies.containsKey(criteria.sort())) {
+            SortStrategy sortStrategy = sortStrategies.get(criteria.sort());
+            query = sortStrategy.applySort(query, getSortField(criteria.sort()));
+        }
+
+        // Count total elements
+        Mono<Long> countMono = mongoTemplate.count(query, Product.class);
+        
+        query.with(pageable);		// Fetch products
+
+        // Apply pagination and map to response
+        Flux<ProductResponseDto> pagedProducts = mongoTemplate.find(query, Product.class)
+                .map(this::mapProductToResponseDto);
+
+        // Convert to CustomPage
+        return pagedProducts.collectList().zipWith(countMono).map(tuple -> {
+            List<ProductResponseDto> content = tuple.getT1();
+            long totalElements = tuple.getT2();
+            int totalPages = (int) Math.ceil((double) totalElements / pageable.getPageSize());
+
+            return new CustomPage<>(
+                    content,
+                    pageable.getPageNumber(),
+                    pageable.getPageSize(),
+                    totalElements,
+                    totalPages
+            );
+        });
+	}
+	
 	private ProductResponseDto mapProductToResponseDto(Product product) {
 		ProductResponseDto productResponseDto = productMapper.toProductResponseDto(product);
 		productResponseDto.setImageList(product.getImages().getImageList());
@@ -226,4 +306,20 @@ public class ProductServiceImpl implements ProductService {
 		productResponseDto.setShow(product.isShow());
 		return productResponseDto;
 	}
+	
+	private String getSortField(String sortType) {
+        switch (sortType) {
+            case "latest":
+                return "createdAt";
+            case "best_selling":
+                return "soldCount";
+            case "price_asc":
+            case "price_desc":
+                return "price";
+            default:
+                return "createdAt";
+        }
+    }
+
+	
 }
