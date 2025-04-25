@@ -2,7 +2,9 @@ package iuh.fit.se.mapper;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
+import iuh.fit.se.model.Product;
 import iuh.fit.se.model.dto.product.ProductResponseDto;
 
 @Mapper(componentModel = "spring")
@@ -18,4 +20,7 @@ public interface ProductMapper {
 	
 	// Convert from SanPham to ProductResponseDto
 	ProductResponseDto toProductResponseDto(iuh.fit.se.model.Product sanPham);
+	
+	@Mapping(target = "images", ignore = true)
+	Product injectProduct(@MappingTarget Product product, iuh.fit.se.model.dto.product.ProductCreateRequestDto dto);
 }

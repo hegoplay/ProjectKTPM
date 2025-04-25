@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import iuh.fit.se.mapper.ProductMapper;
 import iuh.fit.se.model.Images;
+import iuh.fit.se.model.Product;
 import iuh.fit.se.model.dto.product.ProductCreateRequestDto;
 import iuh.fit.se.model.dto.product.ProductResponseDto;
 import iuh.fit.se.model.dto.product.ProductUpdateRequestDto;
@@ -47,6 +48,8 @@ public class ProductServiceImpl implements ProductService {
 				sanPham.setImages(images);
 				sanPham.setProductId(UUID.randomUUID().toString());
 				sanPham.setShow(true);
+				sanPham.setSoldCount(0);
+				sanPham.setRatingAvg(0.0);
 				return sanPham;
 			});
 		}).flatMap(productRepository::save).map(product -> {
@@ -64,14 +67,7 @@ public class ProductServiceImpl implements ProductService {
 	@Override
 	public Mono<ProductResponseDto> getProductById(String id) {
 		// TODO Auto-generated method stub
-		return productRepository.findById(id).map(product -> {
-			ProductResponseDto productResponseDto = productMapper.toProductResponseDto(product);
-			productResponseDto.setImageList(product.getImages().getImageList());
-			productResponseDto.setCoverImage(product.getImages().getCoverImage());
-			productResponseDto.setVideo(product.getImages().getVideo());
-			productResponseDto.setShow(product.isShow());
-			return productResponseDto;
-		});
+		return productRepository.findById(id).map(this::mapProductToResponseDto);
 	}
 
 	@Override
@@ -209,5 +205,25 @@ public class ProductServiceImpl implements ProductService {
 					return productRepository.save(product);
 				}).then();
 	}
+
+	@Override
+	public Mono<ProductResponseDto> updateAvgRating(String id, Double avgRating) {
+		// TODO Auto-generated method stub
+
+		return productRepository.findById(id).switchIfEmpty(Mono.error(new RuntimeException("Product not found: " + id)))
+				.flatMap(product -> {
+					product.setRatingAvg(avgRating);
+					log.info("Product updated with new rating: {}", product);
+					return productRepository.save(product);
+				}).map(this::mapProductToResponseDto);
+	}
 	
+	private ProductResponseDto mapProductToResponseDto(Product product) {
+		ProductResponseDto productResponseDto = productMapper.toProductResponseDto(product);
+		productResponseDto.setImageList(product.getImages().getImageList());
+		productResponseDto.setCoverImage(product.getImages().getCoverImage());
+		productResponseDto.setVideo(product.getImages().getVideo());
+		productResponseDto.setShow(product.isShow());
+		return productResponseDto;
+	}
 }

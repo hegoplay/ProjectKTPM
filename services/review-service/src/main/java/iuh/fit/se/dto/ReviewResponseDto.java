@@ -1,3 +1,3 @@
 package iuh.fit.se.dto;
 
-public record ReviewResponseDto(String reviewId, String stars, String comment, String productId, String customerId) {}
+public record ReviewResponseDto(String reviewId, Integer rating, String comment, String productId, String customerId) {}

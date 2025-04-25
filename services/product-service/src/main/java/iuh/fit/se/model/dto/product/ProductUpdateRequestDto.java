@@ -32,4 +32,6 @@ public class ProductUpdateRequestDto{
 	private FilePart video;
 	
 	private List<String> removeImages;
+	
+	private boolean isNew;
 }

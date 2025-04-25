@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: demo-keycloak
+    name: gateway
   cloud:
     gateway:
       discovery:
@@ -15,6 +15,10 @@ spring:
           uri: lb://PRODUCT-SERVICE
           predicates:
             - Path=/api/products/**
+        - id: review-service-route
+          uri: lb://REVIEW-SERVICE
+          predicates:
+            - Path=/api/reviews/**
 
 #  security:
 #    oauth2:

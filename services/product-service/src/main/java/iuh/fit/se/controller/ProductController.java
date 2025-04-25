@@ -10,11 +10,13 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import iuh.fit.se.model.dto.product.ProductCreateRequestDto;
 import iuh.fit.se.model.dto.product.ProductResponseDto;
+import iuh.fit.se.model.dto.product.ProductUpdateAvgRatingRequestDto;
 import iuh.fit.se.model.dto.product.ProductUpdateRequestDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +32,7 @@ public class ProductController {
 	
 	private final iuh.fit.se.service.ProductService productService;
 	
-	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	@PostMapping(path = "/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public Mono<ResponseEntity<ProductResponseDto>> createProduct(
 			@Valid @ModelAttribute ProductCreateRequestDto createSanPhamRequestDto) {
 		// Logic to create a product
@@ -80,6 +82,13 @@ public class ProductController {
 		return productService.deleteProduct(id)
 				.then(Mono.just(ResponseEntity.status(HttpStatus.NO_CONTENT)
 	                    .header("X-Deleted-By", "product-service")
+	                    .build()));
+	}
+	@PutMapping(value = "/{id}/update-avg-rating")
+	public Mono<ResponseEntity<Void>> updateAvgRating(@PathVariable String id, @Valid @RequestBody ProductUpdateAvgRatingRequestDto dto) {
+		return productService.updateAvgRating(id, dto.avgRating())
+				.then(Mono.just(ResponseEntity.status(HttpStatus.OK)
+	                    .header("X-Updated-Avg-Rating-By", "product-service")
 	                    .build()));
 	}
 }

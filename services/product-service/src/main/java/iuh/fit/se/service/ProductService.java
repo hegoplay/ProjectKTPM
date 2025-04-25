@@ -11,4 +11,5 @@ public interface ProductService {
 	Mono<Void> updateProduct(String id, ProductUpdateRequestDto dto);
 	Mono<Void> deleteProduct(String id);
 	Mono<Void> toggleHideProduct(String id,boolean isHide);
+	Mono<ProductResponseDto> updateAvgRating(String id, Double avgRating);
 }

@@ -30,13 +30,17 @@ public class Product {
 	String productName;
 	Double price;
 	Integer stock;
+	Integer soldCount;
 	String description;
 	List<String> firstCategories;
 	List<String> secondCategories;
 	String vendorId;
 	Images images;
+	Double ratingAvg;
 	String brand;
 	boolean isShow;
+	boolean isNew;
+	
 	
 	@CreatedDate
     @Field("created_at")

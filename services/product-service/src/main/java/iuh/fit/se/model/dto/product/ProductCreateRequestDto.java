@@ -33,4 +33,6 @@ public class ProductCreateRequestDto{
 	private List<FilePart> images;
 //	@Size(max = 10 * 1024 * 1024, message = "Kích thước video không được vượt quá 10MB")
 	private FilePart video;
+	
+	private boolean isNew;
 }

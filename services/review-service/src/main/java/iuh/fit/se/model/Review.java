@@ -24,7 +24,7 @@ public class Review {
 	
 	@Id
 	String reviewId;
-	Integer stars;
+	Integer rating;
 	String comment;
 	String productId;
 	String customerId;

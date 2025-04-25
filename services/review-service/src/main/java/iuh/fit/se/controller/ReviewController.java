@@ -43,6 +43,12 @@ public class ReviewController {
 		return reviewService.getReviewsByProductId(productId, page, size)
 				.map(reviews -> ResponseEntity.ok(reviews));
 	}
+	
+	@GetMapping("/product/{productId}/avg-rating")
+	public Mono<ResponseEntity<Double>> getAverageRatingByProductId(@PathVariable String productId) {
+		return reviewService.getAverageRatingByProductId(productId)
+				.map(averageRating -> ResponseEntity.ok(averageRating));
+	}
 	@DeleteMapping("/{reviewId}")
 	public Mono<ResponseEntity<Void>> deleteReview(@PathVariable String reviewId) {
 		return reviewService.deleteReview(reviewId)
@@ -53,6 +59,13 @@ public class ReviewController {
 			@PathVariable String reviewId,
 			@Valid @RequestBody ReviewUpdateDto reviewRequest) {
 		return reviewService.updateReview(reviewId, reviewRequest)
+				.map(reviewResponse -> ResponseEntity.ok(reviewResponse));
+	}
+	
+	
+	@GetMapping("/{reviewId}")
+	public Mono<ResponseEntity<ReviewResponseDto>> getReviewById(@PathVariable String reviewId) {
+		return reviewService.getReviewById(reviewId)
 				.map(reviewResponse -> ResponseEntity.ok(reviewResponse));
 	}
 }

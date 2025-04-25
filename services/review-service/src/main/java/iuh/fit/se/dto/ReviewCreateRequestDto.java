@@ -10,10 +10,10 @@ import lombok.experimental.FieldDefaults;
 @Data
 @FieldDefaults(level = lombok.AccessLevel.PRIVATE)
 public class ReviewCreateRequestDto {
-	@NotNull(message = "Stars cannot be null")
+	@NotNull(message = "Rating cannot be null")
 	@Min(value = 1, message = "Stars must be at least 1")
 	@Max(value = 5, message = "Stars must be at most 5")
-	Integer stars;
+	Integer rating;
 	String comment;
 	@NotBlank(message = "Product ID cannot be blank")
 	String productId;

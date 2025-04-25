@@ -12,13 +12,16 @@ public class ProductResponseDto {
 	private String productName;
 	private Double price;
 	private Integer stock;
+	private Integer soldCount;
 	private String description;
 	private String vendorId;
 	private String brand;
 	private String coverImage;
 	private String video;
 	private boolean isShow;
+	private boolean isNew;
 	private List<String> imageList;
+	private Double ratingAvg;
 	
 	
 

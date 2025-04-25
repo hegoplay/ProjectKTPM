@@ -12,4 +12,6 @@ public interface ReviewService {
 	Mono<Void> deleteReview(String reviewId);
 	Mono<ReviewResponseDto> updateReview(String reviewId, ReviewUpdateDto reviewCreateRequestDto);
 	Mono<ReviewResponseDto> getReviewById(String reviewId);
+	Mono<Double> getAverageRatingByProductId(String productId);
+	
 }
