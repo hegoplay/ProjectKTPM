@@ -1,0 +1,3 @@
+/.env
+/db-volume/product-mongo-data/*
+/db-volume/review-mongo-data/*
