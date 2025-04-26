@@ -20,11 +20,6 @@ spring:
           predicates:
             - Path=/api/reviews/**
 
-#  security:
-#    oauth2:
-#      resourceserver:
-#        jwt:
-#          jwk-set-uri: ${JWK-URI:http://localhost:8080/realms/test-keycloak-security/protocol/openid-connect/certs}
 logging:
   level:
     root: INFO

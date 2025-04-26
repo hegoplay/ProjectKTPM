@@ -2,8 +2,8 @@ spring:
   application:
     name: review-service
   config:
-      import:
-        configserver:http://localhost:8888
+    import:
+#      configserver:http://localhost:8888
   data:
       mongodb:
         uri: mongodb://localhost:27018/review-service

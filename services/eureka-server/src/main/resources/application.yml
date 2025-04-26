@@ -16,3 +16,29 @@ eureka:
 #      instance-id: ${spring.application.name}:${random.value} # ID duy nhất cho instance
   server:
     enable-self-preservation: false # (Tùy chọn) Tắt chế độ tự bảo vệ trong môi trường dev
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    shutdown:
+      access: unrestricted
+    health:
+      probes:
+        enabled: true
+  health:
+    readinessstate:
+      enabled: true
+    livenessstate:
+      enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: "eureka-server"
+    description: "Eureka server for Cloning shopee"
+    version: "1.0.0"

@@ -13,12 +13,7 @@ FROM bellsoft/liberica-openjdk-alpine:21
 WORKDIR /app
 
 COPY --from=BUILDER /build/target/*.jar ./app.jar
-
-EXPOSE 8761
 RUN apk add --no-cache curl
-RUN mkdir -p /app/libs
-RUN curl -L -o /app/libs/opentelemetry-javaagent.jar \
-    https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/v1.32.0/opentelemetry-javaagent.jar \
-    && chmod 644 /app/libs/opentelemetry-javaagent.jar 
+EXPOSE 8761
 
-ENTRYPOINT ["java", "-javaagent:/app/libs/opentelemetry-javaagent.jar", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
