@@ -15,6 +15,10 @@ spring:
     mongodb:
       uri: mongodb://localhost:27017/product-service
       database: product-service
+    redis:
+      host: localhost
+      port: 6379
+      
 eureka:
   client:
     register-with-eureka: true # Không đăng ký chính nó như một client

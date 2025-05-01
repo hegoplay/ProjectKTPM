@@ -19,6 +19,11 @@ spring:
           uri: lb://REVIEW-SERVICE
           predicates:
             - Path=/api/reviews/**
+        - id: cart-service-route
+          uri: lb://CART-DETAIL-SERVICE
+          predicates:
+            - Path=/api/cart-detail/**
+
 
 logging:
   level:

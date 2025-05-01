@@ -13,26 +13,28 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
+import iuh.fit.se.dto.CustomPage;
+import iuh.fit.se.dto.filter.BaseProductFilter;
+import iuh.fit.se.dto.filter.PriceRangeFilter;
+import iuh.fit.se.dto.filter.ProductFilter;
+import iuh.fit.se.dto.filter.ProductNewFilter;
+import iuh.fit.se.dto.filter.RatingFilter;
+import iuh.fit.se.dto.product.ProductCreateRequestDto;
+import iuh.fit.se.dto.product.ProductResponseDto;
+import iuh.fit.se.dto.product.ProductUpdateRequestDto;
+import iuh.fit.se.dto.product.SearchCriteria;
+import iuh.fit.se.dto.sort.BestSellingSortStrategy;
+import iuh.fit.se.dto.sort.CreatedSortStrategy;
+import iuh.fit.se.dto.sort.PriceSortStrategy;
+import iuh.fit.se.dto.sort.SortStrategy;
 import iuh.fit.se.mapper.ProductMapper;
 import iuh.fit.se.model.Images;
 import iuh.fit.se.model.Product;
-import iuh.fit.se.model.dto.CustomPage;
-import iuh.fit.se.model.dto.filter.BaseProductFilter;
-import iuh.fit.se.model.dto.filter.PriceRangeFilter;
-import iuh.fit.se.model.dto.filter.ProductFilter;
-import iuh.fit.se.model.dto.filter.ProductNewFilter;
-import iuh.fit.se.model.dto.filter.RatingFilter;
-import iuh.fit.se.model.dto.product.ProductCreateRequestDto;
-import iuh.fit.se.model.dto.product.ProductResponseDto;
-import iuh.fit.se.model.dto.product.ProductUpdateRequestDto;
-import iuh.fit.se.model.dto.product.SearchCriteria;
-import iuh.fit.se.model.dto.sort.BestSellingSortStrategy;
-import iuh.fit.se.model.dto.sort.CreatedSortStrategy;
-import iuh.fit.se.model.dto.sort.PriceSortStrategy;
-import iuh.fit.se.model.dto.sort.SortStrategy;
 import iuh.fit.se.repo.ProductRepository;
 import iuh.fit.se.service.ProductService;
+import iuh.fit.se.service.StatisticUpdateService;
 import iuh.fit.se.service.ThirdPartyService;
+import iuh.fit.se.template.ProductTemplate;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,6 +51,8 @@ public class ProductServiceImpl implements ProductService {
 	private final ProductMapper productMapper;
 	private Map<String, SortStrategy> sortStrategies;
 	private final ReactiveMongoTemplate mongoTemplate;
+	private final ProductTemplate productTemplate;
+	private final StatisticUpdateService statisticUpdateService;
 	
 	@PostConstruct
     public void initSortStrategies() {
@@ -81,7 +85,7 @@ public class ProductServiceImpl implements ProductService {
 				sanPham.setRatingAvg(0.0);
 				return sanPham;
 			});
-		}).flatMap(productRepository::save).map(product -> {
+		}).flatMap(prod -> productTemplate.save(prod.getProductId(), prod)).map(product -> {
 			ProductResponseDto productResponseDto = productMapper.toProductResponseDto(product);
 			productResponseDto.setImageList(product.getImages().getImageList());
 			productResponseDto.setCoverImage(product.getImages().getCoverImage());
@@ -96,7 +100,10 @@ public class ProductServiceImpl implements ProductService {
 	@Override
 	public Mono<ProductResponseDto> getProductById(String id) {
 		// TODO Auto-generated method stub
-		return productRepository.findById(id).map(this::mapProductToResponseDto);
+		return productTemplate
+				.findById(id)
+				.flatMap(product -> statisticUpdateService.updateVisitedProduct(id).thenReturn(product))
+				.map(this::mapProductToResponseDto);
 	}
 
 	@Override
@@ -192,7 +199,10 @@ public class ProductServiceImpl implements ProductService {
 	                        });
 	            })
 	            .doOnNext(x -> log.info("Product updated: {}", x))
-	            .flatMap(productRepository::save)
+	            .flatMap(product -> {
+	                log.info("Saving product: {}", product);
+	                return productTemplate.save(product.getProductId(), product);
+	            })
 	            .doOnSuccess(v -> log.info("Product saved successfully"))
 	            .then();
 	}
@@ -222,7 +232,7 @@ public class ProductServiceImpl implements ProductService {
 	                        .flatMap(thirdPartyService::deleteFile)
 	                        .doOnNext(v -> log.info("Deleted file: {}", v)) // Optional logging
 	                        .onErrorContinue((e, url) -> log.warn("Failed to delete file: {}", url, e)) // Handle errors gracefully
-	                        .then(productRepository.delete(product)) // Delete product after all files are deleted
+	                        .then(productTemplate.delete(id)) // Delete product after all files are deleted
 	                        .doOnSuccess(v -> log.info("Product deleted successfully: {}", id));
 				});
 	}
@@ -231,7 +241,7 @@ public class ProductServiceImpl implements ProductService {
 		return productRepository.findById(id).switchIfEmpty(Mono.error(new RuntimeException("Product not found: " + id)))
 				.flatMap(product -> {
 					product.setShow(isHide);
-					return productRepository.save(product);
+					return productTemplate.save(product.getProductId(), product);
 				}).then();
 	}
 
@@ -243,7 +253,7 @@ public class ProductServiceImpl implements ProductService {
 				.flatMap(product -> {
 					product.setRatingAvg(avgRating);
 					log.info("Product updated with new rating: {}", product);
-					return productRepository.save(product);
+					return productTemplate.save(product.getProductId(), product);
 				}).map(this::mapProductToResponseDto);
 	}
 	

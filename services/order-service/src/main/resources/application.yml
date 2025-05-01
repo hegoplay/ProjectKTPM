@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: order-service
+  config:
+    import:
+      configserver:http://localhost:8888
+  r2dbc:
+    url: r2dbc:mysql://localhost:3306/order-service
+    username: root
+    password: root
+#  flyway:
+#    url: jdbc:mysql://localhost:3306/order-service
+#    user: root
+#    password: root
+#    locations:
+#    - classpath:db/migration
+#    baseline-on-migrate: true
+    
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    shutdown:
+      access: unrestricted
+    health:
+      probes:
+        enabled: true
+  health:
+    readinessstate:
+      enabled: true
+    livenessstate:
+      enabled: true
+  info:
+    env:
+      enabled: true
+      
+server:
+  port: 8004
+
+eureka:
+  client:
+    register-with-eureka: true # Không đăng ký chính nó như một client
+    fetch-registry: true # Không lấy registry từ server khác
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+      prefer-ip-address: true # Use IP address instead of hostname
+      instance-id: ${spring.application.name}:${server.port} # Unique instance ID  
+
+info:
+  app:
+    name: "review-service"
+    description: "Review service for Cloning shopee"
+    version: "1.0.0"

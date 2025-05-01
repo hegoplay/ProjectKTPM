@@ -17,12 +17,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import iuh.fit.se.model.dto.CustomPage;
-import iuh.fit.se.model.dto.product.ProductCreateRequestDto;
-import iuh.fit.se.model.dto.product.ProductResponseDto;
-import iuh.fit.se.model.dto.product.ProductUpdateAvgRatingRequestDto;
-import iuh.fit.se.model.dto.product.ProductUpdateRequestDto;
-import iuh.fit.se.model.dto.product.SearchCriteria;
+import iuh.fit.se.dto.CustomPage;
+import iuh.fit.se.dto.product.ProductCreateRequestDto;
+import iuh.fit.se.dto.product.ProductResponseDto;
+import iuh.fit.se.dto.product.ProductUpdateAvgRatingRequestDto;
+import iuh.fit.se.dto.product.ProductUpdateRequestDto;
+import iuh.fit.se.dto.product.SearchCriteria;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
