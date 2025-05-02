@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: payment-service
+  data:
+    redis:
+      host: localhost
+      port: 6379  
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+server:
+  port: 8070
+  
+#eureka:
+#    client:
+#      register-with-eureka: true # Không đăng ký chính nó như một client
+#      fetch-registry: true # Không lấy registry từ server khác
+#      service-url:
+#        defaultZone: http://localhost:8761/eureka/
+#    instance:
+#        prefer-ip-address: true # Use IP address instead of hostname
+#        instance-id: ${spring.application.name}:${server.port} # Unique instance ID
+#  #  cloud:
+#  #    config:
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+      shutdown:
+        access: unrestricted
+      health:
+        probes:
+          enabled: true
+  health:
+    readinessstate:
+      enabled: true
+    livenessstate:
+      enabled: true
+  info:
+    env:
+      enabled: true 
+ 
+logging: 
+  level:
+    iuh:
+      fit:
+        se: DEBUG

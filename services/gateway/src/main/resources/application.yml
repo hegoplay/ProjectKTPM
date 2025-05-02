@@ -23,7 +23,10 @@ spring:
           uri: lb://CART-DETAIL-SERVICE
           predicates:
             - Path=/api/cart-detail/**
-
+        - id: order-service-route
+          uri: lb://ORDER-SERVICE
+          predicates:
+            - Path=/api/orders/**
 
 logging:
   level:

@@ -1,10 +1,13 @@
 package fit.edu.se.model;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.annotation.Transient;
+import org.springframework.data.domain.Persistable;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 
@@ -25,16 +28,23 @@ import lombok.experimental.FieldDefaults;
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class Order {
+public class Order implements Persistable<String> {
 	@Id
 	String orderId;
-	String vendorId;
 	String customerId;
 	String notes;
 	LocalDateTime estimatedDeliveryTime;
 	String addressId;
 	OrderState orderState;
+	@Transient
 	transient State stateObject;
+	@Transient
+	transient List<OrderDetail> orderDetails;
+	String voucherId;
+	
+	@Transient
+    boolean isNew = false;
+
 	
 	@CreatedDate
 	@Column("created_at")
@@ -77,4 +87,19 @@ public class Order {
                 throw new IllegalArgumentException("Unknown state: " + state);
         }
     }
+	
+	public double getTotalPrice() {
+		double total = 0;
+		for (OrderDetail orderDetail : orderDetails) {
+			total += orderDetail.getPrice() * orderDetail.getQuantity();
+		}
+		return total;
+	}
+
+	@Override
+	public String getId() {
+		// TODO Auto-generated method stub
+		return orderId;
+	}
+	
 }
