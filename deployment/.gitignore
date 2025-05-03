@@ -4,5 +4,6 @@
 /db-volume/cart-mongo-data/*
 /db-volume/order-mysql-data/*
 /db-volume/redis-data/*
+/.data/*
 /temp/*
 /temp
