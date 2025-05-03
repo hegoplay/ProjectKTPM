@@ -2,8 +2,11 @@ package fit.edu.se.model.statePattern;
 
 import fit.edu.se.model.Order;
 import fit.edu.se.model.OrderState;
+import lombok.AllArgsConstructor;
 
 public class ReturnedState implements State {
+	
+	
 	@Override
 	public void handleSuccess(Order order) {
 		// Logic for handling success in the delivered state

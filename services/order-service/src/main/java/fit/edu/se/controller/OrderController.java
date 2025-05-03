@@ -1,13 +1,20 @@
 package fit.edu.se.controller;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import fit.edu.se.dto.CustomPage;
 import fit.edu.se.dto.order.OrderRequestDto;
+import fit.edu.se.dto.order.OrderResponseDto;
+import fit.edu.se.model.OrderState;
 import fit.edu.se.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,9 +28,45 @@ public class OrderController {
 	
 	private final OrderService orderService;
 	
+	@GetMapping(path = "count")
+	public Mono<Long> getCountOrder() {
+		return orderService.getCountOrder();
+	}
+//	@GetMapping(path = "/{id}/status")
+//	public Mono<OrderState> getOrderStatus(@PathVariable String id) {
+//		return orderService.getOrderById(id)
+//				.map(order -> order.getOrderState());
+//	}
+	
 	@GetMapping(path = "/{id}")
-	public Mono<Void> getOrder(@PathVariable String id) {
-		return Mono.just(1).doOnNext(x -> log.info("TestAPI")).then();
+	public Mono<OrderResponseDto> getOrder(@PathVariable String id) {
+		return orderService.getOrderById(id);
+	}
+	
+	@GetMapping(path = "vendor/{vendorId}")
+	public Mono<ResponseEntity<CustomPage<OrderResponseDto>>> getOrdersByVendorId(
+			@PathVariable String vendorId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) OrderState orderState
+		) {
+		return orderService.getPageOrderByVendorId(vendorId, page, size, orderState)
+				.map(customPage -> ResponseEntity.ok(customPage))
+				.defaultIfEmpty(ResponseEntity.notFound().build());
+	}
+	
+	
+	
+	@GetMapping(path = "customer/{customerId}")
+	public Mono<ResponseEntity<CustomPage<OrderResponseDto>>> getOrdersByCustomerId(
+			@PathVariable String customerId,
+			@RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) OrderState orderState
+	) {
+		return orderService.getPageOrderByCustomerId(customerId, page, size, orderState)
+				.map(customPage -> ResponseEntity.ok(customPage))
+				.defaultIfEmpty(ResponseEntity.notFound().build());
 	}
 	
 	@PostMapping
@@ -32,9 +75,20 @@ public class OrderController {
 				.doOnNext(x -> log.info("TestAPI"));
 	}
 	
-	@GetMapping(path= "count")
-	public Mono<Long> getCountOrder() {
-		return orderService.getCountOrder();
+	@PutMapping(path = "/{orderId}/handleSuccess")
+	public Mono<OrderResponseDto> handleSuccess(@PathVariable String orderId) {
+		return orderService.handleOrderStateSuccess(orderId);
 	}
+	
+	@PutMapping(path = "/{orderId}/handleFail")
+	public Mono<OrderResponseDto> handleFail(@PathVariable String orderId) {
+		return orderService.handleOrderStateFailed(orderId);
+	}
+	
+	@DeleteMapping(path = "/{orderId}")
+	public Mono<Void> deleteOrder(@PathVariable String orderId) {
+		return orderService.deleteOrder(orderId);
+	}
+	
 	
 }

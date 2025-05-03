@@ -32,10 +32,12 @@ public class Order implements Persistable<String> {
 	@Id
 	String orderId;
 	String customerId;
+	String vendorId;
 	String notes;
 	LocalDateTime estimatedDeliveryTime;
 	String addressId;
 	OrderState orderState;
+	Integer totalPrice;
 	@Transient
 	transient State stateObject;
 	@Transient
@@ -88,13 +90,6 @@ public class Order implements Persistable<String> {
         }
     }
 	
-	public double getTotalPrice() {
-		double total = 0;
-		for (OrderDetail orderDetail : orderDetails) {
-			total += orderDetail.getPrice() * orderDetail.getQuantity();
-		}
-		return total;
-	}
 
 	@Override
 	public String getId() {

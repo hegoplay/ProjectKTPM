@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 public class OrderRequestDto{
 	String orderId;
 	String customerId;
+	String vendorId;
 	String notes;
 	AddressRequestDto deliveryAddress;
 	String voucherId;

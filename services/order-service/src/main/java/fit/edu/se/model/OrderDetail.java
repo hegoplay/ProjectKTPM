@@ -19,8 +19,12 @@ public class OrderDetail {
 	String orderDetailId;
 	String orderId;
 	String productId;
-	int quantity;
+	Integer quantity;
 	double price;
+	String productName;
+	String productImage;
+	String firstCategory;
+	String secondCategory;
 	
 	// Constructor, getters, setters, etc.
 	// ...

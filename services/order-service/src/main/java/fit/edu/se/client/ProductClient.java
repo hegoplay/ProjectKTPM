@@ -1,5 +1,7 @@
 package fit.edu.se.client;
 
+import java.util.Map;
+
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -20,5 +22,13 @@ public class ProductClient {
 				.uri("/api/products/{productId}", productId)
 				.retrieve()
 				.bodyToMono(ProductResponseDto.class);
+	}
+	
+	public Mono<Void> increaseProductQuantity(String productId, Integer quantity) {
+		return webClient.put()
+				.uri("/api/products/{productId}/increase-stock", productId)
+				.bodyValue(Map.of("quantity", quantity))
+				.retrieve()
+				.bodyToMono(Void.class);
 	}
 }

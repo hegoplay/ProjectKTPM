@@ -42,7 +42,8 @@ public class Product implements Serializable{
 	Double ratingAvg;
 	String brand;
 	boolean isShow;
-	boolean isNew;
+	@Builder.Default
+	boolean isNew = true;
 	
 	
 	@CreatedDate

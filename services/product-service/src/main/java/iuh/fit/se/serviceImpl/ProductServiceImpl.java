@@ -331,5 +331,17 @@ public class ProductServiceImpl implements ProductService {
         }
     }
 
+	@Override
+	public Mono<Void> increaseProductQuantity(String id, Integer quantity) {
+		// TODO Auto-generated method stub
+		
+		return productRepository.findById(id).switchIfEmpty(Mono.error(new RuntimeException("Product not found: " + id)))
+				.filter(product -> product.getStock() + quantity >= 0)
+				.switchIfEmpty(Mono.error(new RuntimeException("Not enough stock: " + id)))
+				.flatMap(product -> {
+					product.setStock(product.getStock() + quantity);
+					return productTemplate.save(product.getProductId(), product);
+				}).then();
+	}
 	
 }

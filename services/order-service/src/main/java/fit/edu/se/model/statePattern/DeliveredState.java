@@ -7,13 +7,15 @@ public class DeliveredState implements State {
 	@Override
 	public void handleSuccess(Order order) {
 		// Logic for handling success in the delivered state
-		System.out.println("Order is already delivered. No further action needed.");
+		order.setState(OrderState.SUCCEEDED);
+		order.setStateObject(new SucceededState());
 	}
 
 	@Override
 	public void handleFailure(Order order) {
-		// Logic for handling failure in the delivered state
-		System.out.println("Order is already delivered. Cannot process failure.");
+		order.setState(OrderState.RETURNED);
+		order.setStateObject(new ReturnedState());
+		order.setEstimatedDeliveryTime(null);
 	}
 
 	@Override

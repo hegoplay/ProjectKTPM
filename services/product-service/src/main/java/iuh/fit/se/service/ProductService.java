@@ -12,9 +12,12 @@ import reactor.core.publisher.Mono;
 public interface ProductService {
 	Mono<ProductResponseDto> createProduct(ProductCreateRequestDto dto);
 	Mono<ProductResponseDto> getProductById(String id);
+	Mono<CustomPage<ProductResponseDto>> searchProducts(SearchCriteria criteria, Pageable pageable);
+	
 	Mono<Void> updateProduct(String id, ProductUpdateRequestDto dto);
-	Mono<Void> deleteProduct(String id);
+	Mono<Void> increaseProductQuantity(String id, Integer quantity);
 	Mono<Void> toggleHideProduct(String id,boolean isHide);
 	Mono<ProductResponseDto> updateAvgRating(String id, Double avgRating);
-	Mono<CustomPage<ProductResponseDto>> searchProducts(SearchCriteria criteria, Pageable pageable);
+	
+	Mono<Void> deleteProduct(String id);
 }

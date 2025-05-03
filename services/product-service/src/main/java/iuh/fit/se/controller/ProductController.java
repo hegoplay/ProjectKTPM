@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import iuh.fit.se.dto.CustomPage;
 import iuh.fit.se.dto.product.ProductCreateRequestDto;
+import iuh.fit.se.dto.product.ProductIncreaseStockRequest;
 import iuh.fit.se.dto.product.ProductResponseDto;
 import iuh.fit.se.dto.product.ProductUpdateAvgRatingRequestDto;
 import iuh.fit.se.dto.product.ProductUpdateRequestDto;
@@ -31,9 +32,6 @@ import reactor.core.publisher.Mono;
 @RequestMapping("/api/products")
 @RequiredArgsConstructor
 public class ProductController {
-	
-	@Value("${aws.region}")
-	private String awsRegion;
 	
 	private final iuh.fit.se.service.ProductService productService;
 	
@@ -62,6 +60,13 @@ public class ProductController {
 		// Logic to update a product
 		
 		return productService.updateProduct(id, updateSanPhamRequestDto)
+				.then(Mono.just(ResponseEntity.status(HttpStatus.OK)
+	                    .header("X-Updated-By", "product-service")
+	                    .build()));
+	}
+	@PutMapping(value = "/{id}/increase-stock")
+	public Mono<ResponseEntity<Void>> increaseProductQuantity(@PathVariable String id, @RequestBody ProductIncreaseStockRequest req) {
+		return productService.increaseProductQuantity(id, req.quantity())
 				.then(Mono.just(ResponseEntity.status(HttpStatus.OK)
 	                    .header("X-Updated-By", "product-service")
 	                    .build()));
