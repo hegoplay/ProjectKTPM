@@ -25,7 +25,6 @@ services:
     extends:
       service: microservice-base-config
     environment:
-      SPRING_CONFIG_IMPORT: 
-        configserver:http://config-server:8888
+      SPRING_CONFIG_IMPORT: configserver:http://config-server:8888
 
       

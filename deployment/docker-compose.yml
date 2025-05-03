@@ -277,6 +277,40 @@ services:
   #   extends:
   #     file: common-config.yml
   #     service: microservice-base-config
+  rabbitmq:
+    image: rabbitmq:4.1.0-management
+    container_name: rabbitmq-container
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+    ports:
+      - "5672:5672" # AMQP port
+      - "15672:15672" # Management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  redis:
+    image: redis:7.4.3-alpine
+    container_name: redis-container
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./db-volume/redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    
   product-mongo-db:
     container_name: product-mongo-db
     extends:
@@ -309,6 +343,44 @@ services:
       start_period: 5s
     volumes:
       - ./db-volume/review-mongo-data:/data/db
+
+  cart-mongo-db:
+    container_name: cart-mongo-db-review
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+    image: mongo
+    ports:
+      - "27017"
+    healthcheck:
+      test: ["CMD","mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+  order-mysql-db:
+    container_name: order-mysql-db-review
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+    image: mysql:9.3.0
+    ports:
+      - "3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: order-service
+      MYSQL_USER: username
+      MYSQL_PASSWORD: password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    volumes:
+      - ./schema/order/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./db-volume/order-mysql-data:/var/lib/mysql
+  
   
   eureka-server:
     container_name: eureka-server
@@ -367,6 +439,7 @@ services:
       start_period: 10s
     ports:
       - "8080:8080"
+  
   product-service:
     depends_on:
       spring-cloud-gateway:
@@ -378,6 +451,10 @@ services:
       config-server: 
         condition: service_healthy
         restart: true
+      redis:
+        condition: service_healthy
+        restart: true
+      
     build:
       context: ../services/product-service
       dockerfile: Dockerfile
@@ -396,8 +473,9 @@ services:
       SPRING_DATA_MONGODB_URI: mongodb://product-mongo-db:27017/product-service
       # OTEL_SERVICE_NAME: "product-service"
       SPRING_DATA_MONGODB_DATABASE: product-service
-      SPRING_CONFIG_IMPORT: configserver:http://config-server:8888
-    
+      # SPRING_CONFIG_IMPORT: configserver:http://config-server:8888   
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
   review-service:
     depends_on:
       spring-cloud-gateway:
@@ -429,8 +507,111 @@ services:
       # OTEL_SERVICE_NAME: "review-service"
       SPRING_DATA_MONGODB_DATABASE: review-service
       SPRING_CONFIG_IMPORT: configserver:http://config-server:8888
-    
+  cart-service:
+    depends_on:
+      spring-cloud-gateway:
+        condition: service_healthy
+        restart: true
+      cart-mongo-db:
+        condition: service_healthy
+        restart: true
+      config-server: 
+        condition: service_healthy
+        restart: true
 
+    build:
+      context: ../services/cart-service
+      dockerfile: Dockerfile
+    extends:
+      file: common-config.yml
+      service: config-client-microservice-config
+    healthcheck:
+      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8003/actuator/health']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    ports:
+      - "8003"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://cart-mongo-db:27017/cart-service
+      # OTEL_SERVICE_NAME: "cart-service"
+      SPRING_DATA_MONGODB_DATABASE: cart-service
+      SPRING_CONFIG_IMPORT: configserver:http://config-server:8888
+
+  payment-service:
+    depends_on:
+      spring-cloud-gateway:
+        condition: service_healthy
+        restart: true
+      config-server: 
+        condition: service_healthy
+        restart: true
+      redis:
+        condition: service_healthy
+        restart: true
+      rabbitmq:
+        condition: service_healthy
+        restart: true
+
+    build:
+      context: ../services/payment-service
+      dockerfile: Dockerfile
+    extends:
+      file: common-config.yml
+      service: config-client-microservice-config
+    healthcheck:
+      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8070/actuator/health']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    ports:
+      - "8070"
+    environment:
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      # OTEL_SERVICE_NAME: "payment-service"
+
+  order-service:
+    depends_on:
+      order-mysql-db:
+        condition: service_healthy
+        restart: true
+      product-service:
+        condition: service_healthy
+        restart: true
+      payment-service:
+        condition: service_healthy
+        restart: true
+      
+    build:
+      context: ../services/order-service
+      dockerfile: Dockerfile
+    extends:
+      file: common-config.yml
+      service: config-client-microservice-config
+    healthcheck:
+      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8004/actuator/health']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    ports:
+      - "8004"
+    environment:
+      SPRING_R2DBC_URL: r2dbc:mysql://localhost:3306/order-service
+      SPRING_R2DBC_USERNAME: root
+      SPRING_R2DBC_PASSWORD: root
+      # OTEL_SERVICE_NAME: "order-service"
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
 
 networks:
   e-commerce:
