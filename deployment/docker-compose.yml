@@ -604,7 +604,7 @@ services:
     ports:
       - "8004"
     environment:
-      SPRING_R2DBC_URL: r2dbc:mysql://localhost:3306/order-service
+      SPRING_R2DBC_URL: r2dbc:mysql://order-mysql-db:3306/order-service
       SPRING_R2DBC_USERNAME: root
       SPRING_R2DBC_PASSWORD: root
       # OTEL_SERVICE_NAME: "order-service"

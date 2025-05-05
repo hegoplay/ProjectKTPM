@@ -23,4 +23,7 @@ public class OrderResponseDto {
 	String voucherId;
 //	null khi truy vấn danh sách
 	java.util.List<OrderDetailResponseDto> orderDetails;
+	LocalDateTime createdAt;
+	
+	
 }
