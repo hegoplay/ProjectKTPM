@@ -1,5 +1,7 @@
 package fit.edu.se.dto;
 
+import java.time.LocalDate;
+
 import fit.edu.se.entity.VoucherType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -18,8 +20,8 @@ public class VoucherResponseDto {
 	String voucherName;
 	String vendorId;
 	
-	String startDate;
-	String endDate;
+	LocalDate startDate;
+	LocalDate endDate;
 	Double minPriceRequired;
 	Integer usesCount;
 	VoucherType voucherType;

@@ -72,6 +72,14 @@ public class VoucherController {
 		return ResponseEntity.ok(voucherService.deleteVoucher(voucherId));
 	}
 	
+	@PutMapping("/{voucherId}/increase-uses-count")
+	public ResponseEntity<VoucherResponseDto> increaseUsesCount(
+			@PathVariable String voucherId,
+			@RequestParam Integer usesCount
+	) {
+		return ResponseEntity.ok(voucherService.increaseUsesCount(voucherId, usesCount));
+	}
+	
 	
 	
 }

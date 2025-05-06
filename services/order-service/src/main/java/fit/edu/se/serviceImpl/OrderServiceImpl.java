@@ -17,6 +17,7 @@ import fit.edu.se.client.VoucherClient;
 import fit.edu.se.config.RabbitMQConfig;
 import fit.edu.se.dto.CustomPage;
 import fit.edu.se.dto.order.AddressResponseDto;
+import fit.edu.se.dto.order.OrderConcreteResponseDto;
 import fit.edu.se.dto.order.OrderDetailResponseDto;
 import fit.edu.se.dto.order.OrderRequestDto;
 import fit.edu.se.dto.order.OrderResponseDto;
@@ -99,6 +100,9 @@ public class OrderServiceImpl implements OrderService {
 											if (voucher.getMinPriceRequired() > totalPrice) {
 												return Mono.error(new RuntimeException("Invalid voucher discount"));
 											}
+											if (voucher.getUsesCount() <= 0) {
+												return Mono.error(new RuntimeException("Voucher is out of uses"));
+											}
 											if (voucher.getVoucherType() == VoucherEnum.PERCENT) {
 												dto.setTotalPrice((int) Math.round(totalPrice
 														- (totalPrice * voucher.getPercentDiscount() / 100)));
@@ -107,7 +111,9 @@ public class OrderServiceImpl implements OrderService {
 														(int) Math.round(totalPrice - voucher.getValueDiscount()));
 											}
 											log.info("Total price after applying voucher: {}", dto.getTotalPrice());
-											return Mono.just(totalPrice);
+											return voucherClient.decrementUsesCount(dto.getVoucherId())
+													.switchIfEmpty(Mono.error(new RuntimeException("Error decrementing voucher uses count")))
+													.thenReturn(dto.getTotalPrice());
 										});
 							} else {
 								return Mono.just(dto.getTotalPrice());
@@ -199,11 +205,18 @@ public class OrderServiceImpl implements OrderService {
 	}
 
 	@Override
-	public Mono<OrderResponseDto> getOrderById(String orderId) {
+	public Mono<OrderConcreteResponseDto> getOrderById(String orderId) {
 		// TODO Auto-generated method stub
 		
 		Mono<Order> order = orderRepository.findById(orderId);
 		return orderToOrderResponseDto(order)
+				.flatMap(dto -> voucherClient
+						.getVoucherById(dto.getVoucherId())
+						.map(voucher -> {
+							OrderConcreteResponseDto concreteDto = orderMapper.toOrderConcreteResponseDto(dto);
+							concreteDto.setVoucher(voucher);
+							return concreteDto;
+						}))
 				.switchIfEmpty(Mono.error(new RuntimeException("Order not found: " + orderId)));
 		
 	}

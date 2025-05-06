@@ -10,6 +10,9 @@ spring:
     port: ${SPRING_RABBITMQ_PORT:5672}
     username: guest
     password: guest
+  config:
+      import:
+        ${SPRING_CONFIG_IMPORT:configserver:http://localhost:8888}
 server:
   port: 8070
   
@@ -22,8 +25,6 @@ eureka:
     instance:
         prefer-ip-address: true # Use IP address instead of hostname
         instance-id: ${spring.application.name}:${server.port} # Unique instance ID
-#  #  cloud:
-#  #    config:
 management:
   endpoints:
     web:

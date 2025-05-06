@@ -16,5 +16,6 @@ public interface VoucherService {
 	VoucherResponseDto deleteVoucher(String voucherId);
 	Page<VoucherResponseDto> getVouchersByVendorId(String vendorId, int page, int size);
 	Page<VoucherResponseDto> getAllVouchers(int page, int size);
+	VoucherResponseDto increaseUsesCount(String voucherId, int usesCount);
 	
 }

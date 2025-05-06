@@ -6,6 +6,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import fit.edu.se.dto.product.ProductResponseDto;
 import fit.edu.se.dto.voucher.VoucherEnum;
 import fit.edu.se.dto.voucher.VoucherResponseDto;
+import jakarta.ws.rs.core.UriBuilder;
 import reactor.core.publisher.Mono;
 
 @Component
@@ -25,18 +26,26 @@ public class VoucherClient {
 //	}
 	
 	public Mono<VoucherResponseDto> getVoucherById(String voucherId) {
-//		return webClient.get()
-//				.uri("/api/vouchers/{voucherId}", voucherId)
-//				.retrieve()
-//				.bodyToMono(VoucherResponseDto.class);
-		return Mono.just(
-					VoucherResponseDto.builder()
-						.voucherId(voucherId)
-						.voucherType(VoucherEnum.VALUE)
-						.minPriceRequired(1000.0)
-						.valueDiscount(1000.0)
-					.build()
-				);
+		return webClient.get()
+				.uri("/api/vouchers/{voucherId}", voucherId)
+				.retrieve()
+				.bodyToMono(VoucherResponseDto.class);
+//		return Mono.just(
+//					VoucherResponseDto.builder()
+//						.voucherId(voucherId)
+//						.voucherType(VoucherEnum.VALUE)
+//						.minPriceRequired(1000.0)
+//						.valueDiscount(1000.0)
+//					.build()
+//				);
+	}
+	public Mono<VoucherResponseDto> decrementUsesCount(String voucherId) {
+		return webClient.put()
+				.uri(UriBuilder -> UriBuilder.path("/api/vouchers/{voucherId}/increase-uses-count")
+						.queryParam("usesCount", -1)
+						.build(voucherId))
+				.retrieve()
+				.bodyToMono(VoucherResponseDto.class);
 	}
 	
 }

@@ -62,7 +62,20 @@ services:
       start_period: 5s
     volumes:
       - ./schema/order/init.sql:/docker-entrypoint-initdb.d/init.sql
-
+  voucher-mongodb:
+    container_name: voucher-mongo-db-review
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+    image: mongo
+    ports:
+      - "27020:27017"
+    healthcheck:
+      test: ["CMD","mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
   rabbitmq:
     image: rabbitmq:4.1.0-management
     ports:
@@ -76,6 +89,22 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+  redis:
+    image: redis:7.4.3-alpine
+    container_name: redis-container
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+  
+  
 networks:
   e-commerce:
     driver: bridge

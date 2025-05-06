@@ -1,6 +1,7 @@
 package fit.edu.se.service;
 
 import fit.edu.se.dto.CustomPage;
+import fit.edu.se.dto.order.OrderConcreteResponseDto;
 import fit.edu.se.dto.order.OrderRequestDto;
 import fit.edu.se.dto.order.OrderResponseDto;
 import fit.edu.se.model.OrderState;
@@ -12,7 +13,7 @@ public interface OrderService {
 	Mono<String> createNewOrderRequest(Mono<OrderRequestDto> orderRequest);
 	Mono<Void> insertOrderDetail(Mono<OrderRequestDto> orderRequest);
 	Mono<Long> getCountOrder();
-	Mono<OrderResponseDto> getOrderById(String orderId);
+	Mono<OrderConcreteResponseDto> getOrderById(String orderId);
 	Mono<CustomPage<OrderResponseDto>> getPageOrderByCustomerId(String customerId, int page, int size, OrderState orderState);
 	Mono<CustomPage<OrderResponseDto>> getPageOrderByVendorId(String vendorId, int page, int size, OrderState orderState);
 	

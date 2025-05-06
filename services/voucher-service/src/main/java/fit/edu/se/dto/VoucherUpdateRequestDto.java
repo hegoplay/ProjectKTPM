@@ -1,5 +1,7 @@
 package fit.edu.se.dto;
 
+import java.time.LocalDate;
+
 import fit.edu.se.entity.VoucherType;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -12,9 +14,9 @@ public record VoucherUpdateRequestDto(
 		String voucherName,
 		String vendorId,
 		@NotBlank
-		String startDate,
+		LocalDate startDate,
 		@NotBlank
-		String endDate,
+		LocalDate endDate,
 		@Min(value =0, message = "Minimum price required must be greater than 0")
 		Double minPriceRequired,
 		@Min(value = 0, message = "Uses count must be greater than 0")

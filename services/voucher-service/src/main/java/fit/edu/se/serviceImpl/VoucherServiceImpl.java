@@ -96,4 +96,20 @@ public class VoucherServiceImpl implements VoucherService{
 		return voucherResponseDtos;
 	}
 
+	@Override
+	public VoucherResponseDto increaseUsesCount(String voucherId, int usesCount) {
+		// TODO Auto-generated method stub
+		Voucher orElseThrow = voucherRepository.findById(voucherId)
+			.map(voucher -> {
+				if (voucher.getUsesCount() + usesCount < 0) {
+					throw new RuntimeException("Uses count cannot be negative");
+				}
+				voucher.setUsesCount(voucher.getUsesCount() + usesCount);
+				return voucherRepository.save(voucher);
+			})
+			.orElseThrow(() -> new RuntimeException("Voucher not found"));
+		return voucherMapper.toVoucherResponseDto(orElseThrow);
+	}
+	
+
 }

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fit.edu.se.dto.CustomPage;
+import fit.edu.se.dto.order.OrderConcreteResponseDto;
 import fit.edu.se.dto.order.OrderRequestDto;
 import fit.edu.se.dto.order.OrderResponseDto;
 import fit.edu.se.model.OrderState;
@@ -39,7 +40,7 @@ public class OrderController {
 //	}
 	
 	@GetMapping(path = "/{id}")
-	public Mono<OrderResponseDto> getOrder(@PathVariable String id) {
+	public Mono<OrderConcreteResponseDto> getOrder(@PathVariable String id) {
 		return orderService.getOrderById(id);
 	}
 	

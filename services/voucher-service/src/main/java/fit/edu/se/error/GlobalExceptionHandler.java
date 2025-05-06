@@ -1,4 +1,4 @@
-package fit.edu.se.errorHandler;
+package fit.edu.se.error;
 
 import java.util.HashMap;
 import java.util.Map;
