@@ -343,7 +343,22 @@ services:
       start_period: 5s
     volumes:
       - ./db-volume/review-mongo-data:/data/db
-
+  voucher-mongo-db:
+    container_name: voucher-mongo-db-review
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+    image: mongo
+    ports:
+      - "27017"
+    volumes:
+      - ./db-volume/voucher-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD","mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
   cart-mongo-db:
     container_name: cart-mongo-db-review
     extends:
@@ -588,6 +603,9 @@ services:
       payment-service:
         condition: service_healthy
         restart: true
+      voucher-service:
+        condition: service_healthy
+        restart: true
       
     build:
       context: ../services/order-service
@@ -612,6 +630,41 @@ services:
       SPRING_DATA_REDIS_PORT: 6379
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
+
+  voucher-service:
+    depends_on:
+      voucher-mongo-db:
+        condition: service_healthy
+        restart: true
+      spring-cloud-gateway:
+        condition: service_healthy
+        restart: true
+      config-server: 
+        condition: service_healthy
+        restart: true
+      
+    build:
+      context: ../services/voucher-service
+      dockerfile: Dockerfile
+    extends:
+      file: common-config.yml
+      service: config-client-microservice-config
+    healthcheck:
+      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8005/actuator/health']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    ports:
+      - "8005"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://voucher-mongo-db:27017/voucher-service
+      # OTEL_SERVICE_NAME: "cart-service"
+      SPRING_DATA_MONGODB_DATABASE: voucher-service
+      SPRING_CONFIG_IMPORT: configserver:http://config-server:8888
+      # OTEL_SERVICE_NAME: "order-service"
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
 
 networks:
   e-commerce:

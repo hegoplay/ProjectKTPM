@@ -5,7 +5,6 @@ spring:
     mongodb:
       uri: ${SPRING_DATA_MONGODB_URI:mongodb://localhost:27020/voucher-service}
       database: ${SPRING_DATA_MONGODB_DATABASE:voucher-service}
-      port: ${SPRING_DATA_MONGODB_PORT:27020}
     redis:
       host: ${SPRING_DATA_REDIS_HOST:localhost}
       port: ${SPRING_DATA_REDIS_PORT:6379}
