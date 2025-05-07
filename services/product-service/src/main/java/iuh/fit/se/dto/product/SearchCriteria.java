@@ -2,17 +2,6 @@ package iuh.fit.se.dto.product;
 
 import lombok.Data;
 
-//@Data
-//public class SearchCriteria {
-//    String name;
-////    String location;
-//    Double minPrice;
-//    Double maxPrice;
-//    boolean isNew;
-//    Double minRating;
-//    String sort;
-//}
-
 public record SearchCriteria( 
   String productName,
 //  String location;

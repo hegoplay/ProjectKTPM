@@ -4,24 +4,33 @@ import java.util.List;
 
 import lombok.Builder;
 import lombok.Data;
+import lombok.experimental.FieldDefaults;
 
 @Data
 @Builder
+@FieldDefaults(level = lombok.AccessLevel.PRIVATE)
 public class ProductResponseDto {
-	private String productId;
-	private String productName;
-	private Double price;
-	private Integer stock;
-	private Integer soldCount;
-	private String description;
-	private String vendorId;
-	private String brand;
-	private String coverImage;
-	private String video;
-	private boolean isShow;
-	private boolean isNew;
-	private List<String> imageList;
-	private Double ratingAvg;
+	String productId;
+	String productName;
+	Double price;
+	Integer stock;
+	Integer soldCount;
+	String description;
+	
+	String firstCategoryName;
+	String secondCategoryName;
+	
+	List<String> firstCategories;
+	List<String> secondCategories;
+	
+	String vendorId;
+	String brand;
+	String coverImage;
+	String video;
+	boolean isShow;
+	boolean isNew;
+	List<String> imageList;
+	Double ratingAvg;
 	
 	
 

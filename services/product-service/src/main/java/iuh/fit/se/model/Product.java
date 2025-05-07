@@ -35,13 +35,19 @@ public class Product implements Serializable{
 	Integer stock;
 	Integer soldCount;
 	String description;
+	
+	String firstCategoryName;
+	String secondCategoryName;
+	
 	List<String> firstCategories;
 	List<String> secondCategories;
+	
 	String vendorId;
 	Images images;
 	Double ratingAvg;
 	String brand;
-	boolean isShow;
+	@Builder.Default
+	boolean isShow = true;
 	@Builder.Default
 	boolean isNew = true;
 	

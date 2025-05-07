@@ -22,6 +22,8 @@ public class ProductUpdateRequestDto{
 	private Integer stock;
 	private String description;
 	private String brand;
+	private String firstCategoryName;
+	private String secondCategoryName;
 	private List<String> firstCategories;
 	private List<String> secondCategories;
 //	@Size(max = 5 * 1024 * 1024, message = "Kích thước tệp không được vượt quá 5MB")
