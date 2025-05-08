@@ -35,6 +35,10 @@ spring:
           uri: lb://VOUCHER-SERVICE
           predicates:
             - Path=/api/vouchers/**
+        - id: printer-service-route
+          uri: lb://PRINTER-SERVICE
+          predicates:
+            - Path=/api/print-order/**
 
 logging:
   level:

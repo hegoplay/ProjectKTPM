@@ -648,7 +648,7 @@ services:
       dockerfile: Dockerfile
     extends:
       file: common-config.yml
-      service: config-client-microservice-config
+      service: microservice-base-config
     healthcheck:
       test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8005/actuator/health']
       interval: 5s
@@ -661,11 +661,36 @@ services:
       SPRING_DATA_MONGODB_URI: mongodb://voucher-mongo-db:27017/voucher-service
       # OTEL_SERVICE_NAME: "cart-service"
       SPRING_DATA_MONGODB_DATABASE: voucher-service
-      SPRING_CONFIG_IMPORT: configserver:http://config-server:8888
       # OTEL_SERVICE_NAME: "order-service"
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
 
+  print-order-service:
+    depends_on:
+      order-service:
+        condition: service_healthy
+        restart: true
+      
+    build:
+      context: ../services/printer-service
+      dockerfile: Dockerfile
+    extends:
+      file: common-config.yml
+      service: microservice-base-config
+    healthcheck:
+      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8006/actuator/health']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    ports:
+      - "8006:8006"
+    environment:
+      EUREKA_HOST: eureka-server
+      EUREKA_PORT: 8761
+      PORT: 8006
+      HOST_ACCESSIBLE_HOSTNAME: localhost
+      SERVICE_NAME: printer-service
 networks:
   e-commerce:
     driver: bridge

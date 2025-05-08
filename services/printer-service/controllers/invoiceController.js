@@ -25,10 +25,18 @@ function formatDate(dateString) {
     if (!dateString) return 'N/A';
     try {
         let date;
+        
+        // Xử lý định dạng dd-MM-yyyy
         if (/^\d{2}-\d{2}-\d{4}$/.test(dateString)) {
             const parts = dateString.split('-');
-            date = new Date(Date.UTC(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10)));
-        } else {
+            date = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+        } 
+        // Xử lý định dạng yyyy-MM-dd hoặc ISO string
+        else if (/^\d{4}-\d{2}-\d{2}/.test(dateString)) {
+            date = new Date(dateString);
+        }
+        // Các định dạng khác
+        else {
             date = new Date(dateString);
         }
 
@@ -37,7 +45,10 @@ function formatDate(dateString) {
         }
 
         return date.toLocaleDateString('vi-VN', {
-            day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' // Thêm timeZone: 'UTC' nếu ngày gốc là UTC
+            day: '2-digit', 
+            month: '2-digit', 
+            year: 'numeric'
+            // Bỏ timeZone: 'UTC' trừ khi bạn chắc chắn cần
         });
     } catch (e) {
         console.error("Error formatting date:", dateString, e);

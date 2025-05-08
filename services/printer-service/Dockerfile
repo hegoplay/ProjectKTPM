@@ -1,4 +1,5 @@
 FROM node:21
+
 WORKDIR /usr/src/app/invoice-service
 
 COPY package*.json ./
