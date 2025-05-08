@@ -19,6 +19,26 @@ spring:
           uri: lb://REVIEW-SERVICE
           predicates:
             - Path=/api/reviews/**
+        - id: cart-service-route
+          uri: lb://CART-DETAIL-SERVICE
+          predicates:
+            - Path=/api/cart-detail/**
+        - id: order-service-route
+          uri: lb://ORDER-SERVICE
+          predicates:
+            - Path=/api/orders/**
+        - id: payment-service-route
+          uri: lb://PAYMENT-SERVICE
+          predicates:
+            - Path=/api/payments/**
+        - id: voucher-service-route
+          uri: lb://VOUCHER-SERVICE
+          predicates:
+            - Path=/api/vouchers/**
+        - id: printer-service-route
+          uri: lb://PRINTER-SERVICE
+          predicates:
+            - Path=/api/print-order/**
 
 logging:
   level:

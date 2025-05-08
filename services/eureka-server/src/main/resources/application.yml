@@ -10,7 +10,7 @@ eureka:
     register-with-eureka: false # Không đăng ký chính nó như một client
     fetch-registry: false # Không lấy registry từ server khác
     service-url:
-      defaultZone: http://localhost:8761/eureka/ # URL của Eureka Server
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/} # URL của Eureka Server
 #  instance:
 #      prefer-ip-address: true # Dùng IP thay vì hostname
 #      instance-id: ${spring.application.name}:${random.value} # ID duy nhất cho instance

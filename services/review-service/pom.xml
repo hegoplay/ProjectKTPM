@@ -75,10 +75,10 @@
 			<optional>true</optional>
 		</dependency>
 		<dependency>
-        <groupId>org.mapstruct</groupId>
-        <artifactId>mapstruct</artifactId>
-        <version>${org.mapstruct.version}</version>
-    </dependency>
+	        <groupId>org.mapstruct</groupId>
+	        <artifactId>mapstruct</artifactId>
+	        <version>${org.mapstruct.version}</version>
+	    </dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-validation</artifactId>
@@ -138,15 +138,15 @@
 							<artifactId>lombok</artifactId>
 						</path>
 						<path>
-              <groupId>org.mapstruct</groupId>
-              <artifactId>mapstruct-processor</artifactId>
-              <version>${org.mapstruct.version}</version>
-            </path>
-            <path>
-              <groupId>org.projectlombok</groupId>
-                <artifactId>lombok-mapstruct-binding</artifactId>
-              <version>0.2.0</version>
-            </path>
+			              <groupId>org.mapstruct</groupId>
+			              <artifactId>mapstruct-processor</artifactId>
+			              <version>${org.mapstruct.version}</version>
+			            </path>
+			            <path>
+			              <groupId>org.projectlombok</groupId>
+			                <artifactId>lombok-mapstruct-binding</artifactId>
+			              <version>0.2.0</version>
+			            </path>
 					</annotationProcessorPaths>
 				</configuration>
 			</plugin>

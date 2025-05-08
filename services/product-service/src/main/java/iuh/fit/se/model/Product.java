@@ -1,5 +1,6 @@
 package iuh.fit.se.model;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -22,7 +23,9 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @FieldDefaults(level = lombok.AccessLevel.PRIVATE)
 @Document(collection = "products")
-public class Product {
+public class Product implements Serializable{
+	
+	private static final long serialVersionUID = -52539057470126613L;
 	
 	@Id
 	String productId;
@@ -32,14 +35,21 @@ public class Product {
 	Integer stock;
 	Integer soldCount;
 	String description;
+	
+	String firstCategoryName;
+	String secondCategoryName;
+	
 	List<String> firstCategories;
 	List<String> secondCategories;
+	
 	String vendorId;
 	Images images;
 	Double ratingAvg;
 	String brand;
-	boolean isShow;
-	boolean isNew;
+	@Builder.Default
+	boolean isShow = true;
+	@Builder.Default
+	boolean isNew = true;
 	
 	
 	@CreatedDate
