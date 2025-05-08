@@ -684,7 +684,7 @@ services:
       retries: 30
       start_period: 10s
     ports:
-      - "8006:8006"
+      - "8006"
     environment:
       EUREKA_HOST: eureka-server
       EUREKA_PORT: 8761
