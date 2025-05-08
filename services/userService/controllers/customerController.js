@@ -1,71 +1,59 @@
 const Customer = require('../models/customer');
-const Address = require('../models/address');
-const User = require('../models/user');
-const CartDetail = require('../models/cartDetail');
-const BankAccount = require('../models/bankAccount');
-
-// Dữ liệu mẫu tạm thời
-let customers = [
-  new Customer(
-    "1", 
-    5, 
-    200, 
-    [new Address("addr001", "Nguyễn Văn A", "0912345678", "123 Đường Lê Lợi, Quận 1", 0)],
-    [], 
-    new User("user123", "Nguyễn Văn A", "a@gmail.com", "0912345678", ["CUSTOMER"], new Date(), new Date()), 
-    new CartDetail("prod123", 2, "1", "Electronics", "Mobile Phones"), 
-    new BankAccount("123456789", new Date("2025-12-31"), "Nguyễn Văn A", "123 Đường Lê Lợi, Quận 1", 700000)
-  )
-];
 
 // Lấy danh sách tất cả customer
-exports.getAllCustomers = (req, res) => {
-  res.json(customers);
-};
-
-// Lấy customer theo id
-exports.getCustomerById = (req, res) => {
-  const customerId = req.params.id;
-  const customer = customers.find(c => c.customerId === customerId);
-  if (customer) {
-    res.json(customer);
-  } else {
-    res.status(404).json({ message: "Customer not found" });
+exports.getAllCustomers = async (req, res) => {
+  try {
+    const customers = await Customer.find();
+    res.json(customers);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
 
-// Thêm customer mới
-exports.addCustomer = (req, res) => {
-  const { customerId, soLuongDonHang, diemTichLuy, address, hoaDon, user, cart, bank } = req.body;
+// Lấy customer theo id
+exports.getCustomerById = async (req, res) => {
+  try {
+    const customer = await Customer.findOne({ customerId: req.params.id });
+    if (!customer) return res.status(404).json({ message: 'Customer not found' });
+    res.json(customer);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 
-  const newCustomer = new Customer(customerId, soLuongDonHang, diemTichLuy, address, hoaDon, user, cart, bank);
-  customers.push(newCustomer);
-  res.status(201).json(newCustomer);
+// Thêm mới customer
+exports.addCustomer = async (req, res) => {
+  try {
+    const newCustomer = new Customer(req.body);
+    await newCustomer.save();
+    res.status(201).json(newCustomer);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
 };
 
 // Cập nhật thông tin customer
-exports.updateCustomer = (req, res) => {
-  const customerId = req.params.id;
-  const { soLuongDonHang, diemTichLuy, address, hoaDon, user, cart, bank } = req.body;
-
-  let customer = customers.find(c => c.customerId === customerId);
-  if (customer) {
-    customer.soLuongDonHang = soLuongDonHang || customer.soLuongDonHang;
-    customer.diemTichLuy = diemTichLuy || customer.diemTichLuy;
-    customer.address = address || customer.address;
-    customer.hoaDon = hoaDon || customer.hoaDon;
-    customer.user = user || customer.user;
-    customer.cart = cart || customer.cart;
-    customer.bank = bank || customer.bank;
+exports.updateCustomer = async (req, res) => {
+  try {
+    const customer = await Customer.findOneAndUpdate(
+      { customerId: req.params.id },
+      req.body,
+      { new: true }
+    );
+    if (!customer) return res.status(404).json({ message: 'Customer not found' });
     res.json(customer);
-  } else {
-    res.status(404).json({ message: "Customer not found" });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
   }
 };
 
 // Xóa customer
-exports.deleteCustomer = (req, res) => {
-  const customerId = req.params.id;
-  customers = customers.filter(c => c.customerId !== customerId);
-  res.status(200).json({ message: "Customer deleted successfully" });
+exports.deleteCustomer = async (req, res) => {
+  try {
+    const result = await Customer.findOneAndDelete({ customerId: req.params.id });
+    if (!result) return res.status(404).json({ message: 'Customer not found' });
+    res.json({ message: 'Customer deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };

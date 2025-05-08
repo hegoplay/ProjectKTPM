@@ -2,19 +2,19 @@ const express = require('express');
 const router = express.Router();
 const customerController = require('../controllers/customerController');
 
-// Lấy danh sách customer
+// Lấy danh sách tất cả customer
 router.get('/', customerController.getAllCustomers);
 
-// Lấy thông tin customer theo id
+// Lấy 1 customer theo ID
 router.get('/:id', customerController.getCustomerById);
 
-// Thêm mới customer
+// Thêm customer mới
 router.post('/', customerController.addCustomer);
 
-// Cập nhật thông tin customer
+// Cập nhật customer theo ID
 router.put('/:id', customerController.updateCustomer);
 
-// Xóa customer
+// Xóa customer theo ID
 router.delete('/:id', customerController.deleteCustomer);
 
 module.exports = router;
