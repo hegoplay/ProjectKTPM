@@ -5,6 +5,7 @@ import org.example.repository.CustomerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -49,8 +50,8 @@ public class CustomerService {
         return false;
     }
     // Lấy tất cả khách hàng
-    public Iterable<Customer> getAllCustomers() {
-        return customerRepository.findAll();
+    public List<Customer> getAllCustomers() {
+        return customerRepository.findAll(); // MongoRepository trả về List
     }
 
     // Lấy customer theo ID
