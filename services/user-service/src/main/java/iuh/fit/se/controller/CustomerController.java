@@ -14,8 +14,6 @@ import java.util.List;
 public class CustomerController {
 
 	
-	
-	@Autowired
     private final CustomerService customerService;
 
     public CustomerController(CustomerService customerService) {
