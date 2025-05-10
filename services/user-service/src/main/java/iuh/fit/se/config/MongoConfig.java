@@ -1,26 +1,25 @@
 package iuh.fit.se.config;
 
-import com.mongodb.client.MongoClient;
-import com.mongodb.client.MongoClients;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.SimpleMongoClientDatabaseFactory;
+import org.springframework.data.mongodb.MongoDatabaseFactory;
+import org.springframework.data.mongodb.core.convert.DefaultDbRefResolver;
+import org.springframework.data.mongodb.core.convert.DefaultMongoTypeMapper;
+import org.springframework.data.mongodb.core.convert.MappingMongoConverter;
+import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
 
 @Configuration
 public class MongoConfig {
-
-    // Tạo MongoClient, bạn có thể tùy chỉnh địa chỉ kết nối MongoDB tại đây
+    
     @Bean
-    MongoClient mongoClient() {
-        // MongoClient URI có thể thay đổi tuỳ theo môi trường
-        return MongoClients.create("mongodb://localhost:27017");
-    }
-
-    // Cấu hình MongoTemplate để Spring Boot có thể tương tác với MongoDB
-    @Bean
-    MongoTemplate mongoTemplate() {
-        // Cấu hình MongoTemplate với MongoClient và tên cơ sở dữ liệu
-        return new MongoTemplate(mongoClient(), "userServiceDB");
+    MappingMongoConverter mappingMongoConverter(
+        MongoDatabaseFactory factory, MongoMappingContext context) {
+        
+        MappingMongoConverter converter = new MappingMongoConverter(
+            new DefaultDbRefResolver(factory), context);
+        
+        // Cấu hình để sử dụng trường _class thay vì _type
+        converter.setTypeMapper(new DefaultMongoTypeMapper(DefaultMongoTypeMapper.DEFAULT_TYPE_KEY));
+        return converter;
     }
 }

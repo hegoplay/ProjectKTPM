@@ -10,10 +10,9 @@ import iuh.fit.se.service.CustomerService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/customers")
+@RequestMapping("/api/users/customers")
 public class CustomerController {
 
-	
     private final CustomerService customerService;
 
     public CustomerController(CustomerService customerService) {

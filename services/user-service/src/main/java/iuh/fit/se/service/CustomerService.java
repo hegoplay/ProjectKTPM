@@ -1,23 +1,22 @@
 package iuh.fit.se.service;
 
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import iuh.fit.se.model.Customer;
 import iuh.fit.se.repository.CustomerRepository;
-
-import java.util.List;
-import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class CustomerService {
 
 	@Autowired
     private final CustomerRepository customerRepository;
 
-    public CustomerService(CustomerRepository customerRepository) {
-        this.customerRepository = customerRepository;
-    }
 
     // Thêm khách hàng mới
     public Customer addCustomer(Customer customer) {
