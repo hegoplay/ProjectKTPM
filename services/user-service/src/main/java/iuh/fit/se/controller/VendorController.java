@@ -18,7 +18,7 @@ import iuh.fit.se.model.Vendor;
 import iuh.fit.se.service.VendorService;
 
 @RestController
-@RequestMapping("/api/vendors")
+@RequestMapping("/api/users/vendors")
 public class VendorController {
 
     @Autowired

@@ -1,19 +1,26 @@
 package iuh.fit.se.model;
 
-import lombok.Data;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
 import java.util.List;
 
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.TypeAlias;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
 @Data
-@Document(collection = "customers")
-public class Customer {
-    @Id
-    private String customerId;
-    private int soLuongDonHang;
-    private int diemTichLuy;
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@TypeAlias("CUSTOMER") // Quan trọng!
+@Builder
+public class Customer extends User {
+	
+    private int orderCount;
     private List<Address> address;
-    private List<Object> hoaDon; // Tạm thời giữ Object nếu chưa có class HoaDon
-    private User user;
     private BankAccount bank;
+    
 }

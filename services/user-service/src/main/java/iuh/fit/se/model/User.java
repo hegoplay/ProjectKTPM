@@ -1,16 +1,33 @@
 package iuh.fit.se.model;
 
-import lombok.Data;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 @Data
-public class User {
+@Document(collection = "users")
+@NoArgsConstructor
+public abstract class User {
+	@Id
+	private String userId;
     private String username;
-    private String fullName;
+    private String firstName;
+    private String lastName;
     private String email;
     private String phoneNumber;
-    private List<String> roles;
-    private Date createdAt;
-    private Date updatedAt;
+    private List<UserRole> roles;
+    
+    
+    @CreatedDate
+    private LocalDateTime createdAt;
+    @LastModifiedDate
+    private LocalDateTime updatedAt;
 }

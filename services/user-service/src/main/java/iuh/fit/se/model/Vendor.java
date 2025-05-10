@@ -1,21 +1,24 @@
 package iuh.fit.se.model;
 
-import lombok.Data;
-import org.springframework.data.annotation.Id;
-
 import java.time.LocalDate;
-import java.util.List;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.TypeAlias;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 
 @Data
-public class Vendor {
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@TypeAlias("VENDOR") // Quan trọng!
 
-    @Id
-    private String vendorId;
+public class Vendor extends Customer {
 
-    private LocalDate joinedDate;
     private String shopName;
     private String shopDescription;
-//    private List<Voucher> vouchers;
-    private User user;
-
 }
