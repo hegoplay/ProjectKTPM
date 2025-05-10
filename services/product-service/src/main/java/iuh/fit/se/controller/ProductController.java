@@ -35,7 +35,7 @@ public class ProductController {
 	
 	private final iuh.fit.se.service.ProductService productService;
 	
-	@PostMapping(path = "/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public Mono<ResponseEntity<ProductResponseDto>> createProduct(
 			@Valid @ModelAttribute ProductCreateRequestDto createSanPhamRequestDto) {
 		// Logic to create a product

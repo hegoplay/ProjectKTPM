@@ -27,13 +27,13 @@ public class CartDetailController {
 	
 	private final CartDetailService cartDetailService;
 	
-	@GetMapping(path = "/customer/{userId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+	@GetMapping(path = "/customer/{userId}")
 	public Flux<CartDetailResponse> getAllCartDetails(@PathVariable String userId) {
 		return cartDetailService.getAllCartDetails(userId);
 		 
 	}
 	
-	@PostMapping(path ="/")
+	@PostMapping
 	public Mono<CartDetailResponse> createCartDetails(@RequestBody CartDetailCreateRequestDto dto) {
 		return cartDetailService.createCartDetails(dto);
 	}

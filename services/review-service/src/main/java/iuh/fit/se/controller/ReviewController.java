@@ -27,7 +27,7 @@ public class ReviewController {
 
 	private final ReviewService reviewService;
 
-	@PostMapping("/")
+	@PostMapping
 	public Mono<ResponseEntity<ReviewResponseDto>> createReview(
 			@Valid @RequestBody ReviewCreateRequestDto reviewRequest) {
 		return reviewService.createReview(reviewRequest)
