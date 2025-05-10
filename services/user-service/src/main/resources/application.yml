@@ -6,7 +6,22 @@ spring:
     name: user-service
   data:
     mongodb:
-      uri: mongodb://localhost:27017/user-service
+      uri: mongodb://localhost:27021/user-service
       database: user-service
-      
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+  security:
+      oauth2:
+        resourceserver:
+          jwt:
+            issuer-uri: http://localhost:8180/realms/demo
+            jwk-set-uri: http://localhost:8180/realms/demo/protocol/openid-connect/certs
        
+keycloak:
+  admin-url: 
+    http://localhost:8180
+  admin-username: admin
+  admin-password: admin

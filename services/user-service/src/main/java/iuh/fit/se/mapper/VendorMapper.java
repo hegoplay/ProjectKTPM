@@ -1,0 +1,17 @@
+package iuh.fit.se.mapper;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
+
+import iuh.fit.se.dto.vendor.VendorResponseDTO;
+import iuh.fit.se.dto.vendor.VendorShopUpdateDTO;
+import iuh.fit.se.model.Vendor;
+
+@Mapper(componentModel = "spring")
+public interface VendorMapper {
+	Vendor fromCustomerToVendor(iuh.fit.se.model.Customer customer);
+
+	VendorResponseDTO toVendorResponseDTO(Vendor vendor);
+	
+	Vendor updateVendorShop(@MappingTarget Vendor vendor, VendorShopUpdateDTO dto);
+}
