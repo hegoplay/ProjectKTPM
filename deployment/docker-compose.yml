@@ -479,6 +479,9 @@ services:
       eureka-server:
         condition: service_healthy
         restart: true
+      keycloak:
+        condition: service_healthy
+        restart: true
   
     build:
       context: ../services/gateway
@@ -492,6 +495,9 @@ services:
       timeout: 5s
       retries: 30
       start_period: 10s
+    environment:
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER-URI: http://keycloak:8180/realms/demo
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK-SET-URI: http://keycloak:8180/realms/demo/protocol/openid-connect/certs
     ports:
       - "8080:8080"
   

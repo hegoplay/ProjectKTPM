@@ -23,11 +23,11 @@ spring:
     username: guest
     password: guest
   security:
-      oauth2:
-        resourceserver:
-          jwt:
-            issuer-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER-URI:http://localhost:8180/realms/demo}
-            jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK-SET-URI:http://localhost:8180/realms/demo/protocol/openid-connect/certs}
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER-URI:http://localhost:8180/realms/demo}
+          jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK-SET-URI:http://localhost:8180/realms/demo/protocol/openid-connect/certs}
 
 management:
   endpoints:

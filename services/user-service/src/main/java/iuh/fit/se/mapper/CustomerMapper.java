@@ -21,6 +21,7 @@ import iuh.fit.se.model.UserRole;
 public interface CustomerMapper {
 	Customer updateCustomer(@MappingTarget Customer customer, UserUpdateDTO dto);
 	
+	@Mapping(target = "fullName", expression = "java(customer.getFirstName() + \" \" + customer.getLastName())")
 	CustomerResponseDTO toCustomerResponseDTO(Customer customer);
 	
 	Address toAddress(AddressRequestDTO dto);

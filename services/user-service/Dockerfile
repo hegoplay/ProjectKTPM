@@ -14,6 +14,6 @@ WORKDIR /app
 
 COPY --from=BUILDER /build/target/*.jar ./app.jar
 RUN apk add --no-cache curl
-EXPOSE 8007
+EXPOSE 8002
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
