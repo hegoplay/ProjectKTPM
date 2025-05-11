@@ -485,7 +485,7 @@ services:
       eureka-server:
         condition: service_healthy
         restart: true
-      keycloak:
+      keycloak-server:
         condition: service_healthy
         restart: true
   
