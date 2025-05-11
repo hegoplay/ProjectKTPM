@@ -327,11 +327,17 @@ services:
       RABBITMQ_PORT: 5672
       RABBITMQ_USERNAME: guest
       RABBITMQ_PASSWORD: guest
+      KC_HEALTH_ENABLED: true
+      KC_METRICS_ENABLED: true
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8180/auth/realms/master"]
-      interval: 10s
+      test: [
+          "CMD-SHELL",
+          '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:9000/health/live',
+        ]
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 30
+      start_period: 10s
     volumes:
       - ./keycloak/keycloak-realm/:/opt/keycloak/data/import/
       - ./keycloak/keycloak-data:/opt/keycloak/data
