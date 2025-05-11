@@ -39,6 +39,10 @@ spring:
           uri: lb://PRINTER-SERVICE
           predicates:
             - Path=/api/print-order/**
+        - id: user-service-route
+          uri: lb://USER-SERVICE
+          predicates:
+            - Path=/api/users/**
 
 logging:
   level:

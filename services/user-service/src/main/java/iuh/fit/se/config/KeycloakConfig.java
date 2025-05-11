@@ -13,13 +13,15 @@ public class KeycloakConfig {
     Keycloak keycloak(
             @Value("${keycloak.admin-url}") String serverUrl,
             @Value("${keycloak.admin-username}") String username,
-            @Value("${keycloak.admin-password}") String password) {
+            @Value("${keycloak.admin-password}") String password,
+            @Value("${keycloak.realm}") String realm,
+            @Value("${keycloak.client-id}") String clientId) {
         return KeycloakBuilder.builder()
                 .serverUrl(serverUrl)
-                .realm("master") // Realm master cho admin
+                .realm(realm) // Realm master cho admin
                 .username(username)
                 .password(password)
-                .clientId("admin-cli") // Client ID cho Admin REST API
+                .clientId(clientId) // Client ID cho Admin REST API
                 .build();
     }
 }

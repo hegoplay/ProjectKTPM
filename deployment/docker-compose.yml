@@ -310,7 +310,34 @@ services:
       timeout: 5s
       retries: 3
       start_period: 5s
-    
+  keycloak:
+    container_name: user-keycloak
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+    image: keycloak/keycloak:26.2
+    ports:
+      - "8180:8180"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HTTP_ENABLED: true
+      KC_HTTP_PORT: 8180
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8180/auth/realms/master"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - ./keycloak/keycloak-realm/:/opt/keycloak/data/import/
+      - ./keycloak/keycloak-data:/opt/keycloak/data
+      - ./keycloak/keycloak-providers:/opt/keycloak/providers
+    command: ["start-dev", "--import-realm"]
+
   product-mongo-db:
     container_name: product-mongo-db
     extends:
@@ -395,7 +422,20 @@ services:
     volumes:
       - ./schema/order/init.sql:/docker-entrypoint-initdb.d/init.sql
       - ./db-volume/order-mysql-data:/var/lib/mysql
-  
+  user-mongo-db:
+    container_name: user-mongo-db-review
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+    image: mongo
+    ports:
+      - "27017"
+    healthcheck:
+      test: ["CMD","mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
   
   eureka-server:
     container_name: eureka-server
@@ -455,6 +495,45 @@ services:
     ports:
       - "8080:8080"
   
+  user-service:
+    depends_on:
+      spring-cloud-gateway:
+        condition: service_healthy
+        restart: true
+      user-mongo-db:
+        condition: service_healthy
+        restart: true
+      config-server: 
+        condition: service_healthy
+        restart: true
+
+    build:
+      context: ../services/user-service
+      dockerfile: Dockerfile
+    extends:
+      file: common-config.yml
+      service: config-client-microservice-config
+    healthcheck:
+      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8002/actuator/health']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    ports:
+      - "8002"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://user-mongo-db:27017/user-service
+      # OTEL_SERVICE_NAME: "user-service"
+      SPRING_DATA_MONGODB_DATABASE: user-service
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER-URI: http://localhost:8180/realms/demo
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK-SET-URI: http://localhost:8180/realms/demo/protocol/openid-connect/certs  
+      KEYCLOAK_ADMIN-URL: http://keycloak:8180
+      KEYCLOAK_ADMIN-REALM: demo
+      KEYCLOAK_ADMIN-USERNAME: admin
+      KEYCLOAK_ADMIN-PASSWORD: admin
+      KEYCLOAK_REALM: master
+      KEYCLOAK_CLIENT_ID: admin-cli
+
   product-service:
     depends_on:
       spring-cloud-gateway:
@@ -493,13 +572,10 @@ services:
       SPRING_REDIS_PORT: 6379
   review-service:
     depends_on:
-      spring-cloud-gateway:
+      user-service:
         condition: service_healthy
         restart: true
       review-mongo-db:
-        condition: service_healthy
-        restart: true
-      config-server: 
         condition: service_healthy
         restart: true
 
@@ -604,6 +680,9 @@ services:
         condition: service_healthy
         restart: true
       voucher-service:
+        condition: service_healthy
+        restart: true
+      user-service:
         condition: service_healthy
         restart: true
       
