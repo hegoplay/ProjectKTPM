@@ -310,7 +310,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 5s
-  keycloak:
+  keycloak-server:
     container_name: user-keycloak
     extends:
       file: common-config.yml
@@ -469,7 +469,7 @@ services:
       file: common-config.yml
       service: network-deploy-service
     ports:
-      - "8888"
+      - "8888:8888"
     environment:
       SPRING_CLOUD_CONFIG_SERVER_GIT_PASSWORD: ${GIT_PASSWORD}
       SPRING_CLOUD_CONFIG_SERVER_GIT_USERNAME: ${GIT_USERNAME}
@@ -502,8 +502,8 @@ services:
       retries: 30
       start_period: 10s
     environment:
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER-URI: http://keycloak:8180/realms/demo
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK-SET-URI: http://keycloak:8180/realms/demo/protocol/openid-connect/certs
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://7290-125-235-239-196.ngrok-free.app/realms/demo
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak-server:8180/realms/demo/protocol/openid-connect/certs
     ports:
       - "8080:8080"
   
@@ -532,17 +532,19 @@ services:
       retries: 30
       start_period: 10s
     ports:
-      - "8002"
+      - "8002:8002"
     environment:
       SPRING_DATA_MONGODB_URI: mongodb://user-mongo-db:27017/user-service
       # OTEL_SERVICE_NAME: "user-service"
       SPRING_DATA_MONGODB_DATABASE: user-service
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER-URI: http://localhost:8180/realms/demo
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK-SET-URI: http://localhost:8180/realms/demo/protocol/openid-connect/certs  
-      KEYCLOAK_ADMIN-URL: http://keycloak:8180
-      KEYCLOAK_ADMIN-REALM: demo
-      KEYCLOAK_ADMIN-USERNAME: admin
-      KEYCLOAK_ADMIN-PASSWORD: admin
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://7290-125-235-239-196.ngrok-free.app/realms/demo
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak-server:8180/realms/demo/protocol/openid-connect/certs
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      KEYCLOAK_ADMIN_URL: http://keycloak-server:8180
+      KEYCLOAK_ADMIN_REALM: demo
+      KEYCLOAK_ADMIN_USERNAME: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
       KEYCLOAK_REALM: master
       KEYCLOAK_CLIENT_ID: admin-cli
 
