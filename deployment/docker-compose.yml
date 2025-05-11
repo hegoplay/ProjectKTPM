@@ -1,5 +1,4 @@
 services:
-  
   # read:
   #   image: grafana/loki:latest
   #   command: "-config.file=/etc/loki/config.yaml -target=read"
@@ -147,7 +146,6 @@ services:
   #   extends:
   #     file: common-config.yml
   #     service: network-deploy-service
-    
 
   # gateway:
   #   image: nginx:latest
@@ -330,7 +328,8 @@ services:
       KC_HEALTH_ENABLED: true
       KC_METRICS_ENABLED: true
     healthcheck:
-      test: [
+      test:
+        [
           "CMD-SHELL",
           '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:9000/health/live',
         ]
@@ -353,7 +352,7 @@ services:
     ports:
       - "27017"
     healthcheck:
-      test: ["CMD","mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 5s
       timeout: 5s
       retries: 3
@@ -369,7 +368,7 @@ services:
     ports:
       - "27017"
     healthcheck:
-      test: ["CMD","mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 5s
       timeout: 5s
       retries: 3
@@ -387,7 +386,7 @@ services:
     volumes:
       - ./db-volume/voucher-mongo-data:/data/db
     healthcheck:
-      test: ["CMD","mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 5s
       timeout: 5s
       retries: 3
@@ -401,7 +400,7 @@ services:
     ports:
       - "27017"
     healthcheck:
-      test: ["CMD","mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 5s
       timeout: 5s
       retries: 3
@@ -436,13 +435,15 @@ services:
     image: mongo
     ports:
       - "27017"
+    volumes:
+      - ./db-volume/user-mongo-data:/data/db
     healthcheck:
-      test: ["CMD","mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 5s
       timeout: 5s
       retries: 3
       start_period: 5s
-  
+
   eureka-server:
     container_name: eureka-server
     extends:
@@ -452,7 +453,11 @@ services:
       context: ../services/eureka-server
       dockerfile: Dockerfile
     healthcheck:
-      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8761/actuator/health']
+      test:
+        [
+          "CMD-SHELL",
+          '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8761/actuator/health',
+        ]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -474,7 +479,11 @@ services:
       SPRING_CLOUD_CONFIG_SERVER_GIT_PASSWORD: ${GIT_PASSWORD}
       SPRING_CLOUD_CONFIG_SERVER_GIT_USERNAME: ${GIT_USERNAME}
     healthcheck:
-      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8888/health/live']
+      test:
+        [
+          "CMD-SHELL",
+          '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8888/health/live',
+        ]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -488,7 +497,7 @@ services:
       keycloak-server:
         condition: service_healthy
         restart: true
-  
+
     build:
       context: ../services/gateway
       dockerfile: Dockerfile
@@ -496,7 +505,11 @@ services:
       file: common-config.yml
       service: eureka-client-microservice-config
     healthcheck:
-      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8080/actuator/health'] 
+      test:
+        [
+          "CMD-SHELL",
+          '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8080/actuator/health',
+        ]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -506,7 +519,7 @@ services:
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak-server:8180/realms/demo/protocol/openid-connect/certs
     ports:
       - "8080:8080"
-  
+
   user-service:
     depends_on:
       spring-cloud-gateway:
@@ -515,7 +528,7 @@ services:
       user-mongo-db:
         condition: service_healthy
         restart: true
-      config-server: 
+      config-server:
         condition: service_healthy
         restart: true
 
@@ -526,7 +539,11 @@ services:
       file: common-config.yml
       service: config-client-microservice-config
     healthcheck:
-      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8002/actuator/health']
+      test:
+        [
+          "CMD-SHELL",
+          '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8002/actuator/health',
+        ]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -556,13 +573,13 @@ services:
       product-mongo-db:
         condition: service_healthy
         restart: true
-      config-server: 
+      config-server:
         condition: service_healthy
         restart: true
       redis:
         condition: service_healthy
         restart: true
-      
+
     build:
       context: ../services/product-service
       dockerfile: Dockerfile
@@ -570,7 +587,11 @@ services:
       file: common-config.yml
       service: config-client-microservice-config
     healthcheck:
-      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8000/actuator/health']
+      test:
+        [
+          "CMD-SHELL",
+          '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8000/actuator/health',
+        ]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -581,7 +602,7 @@ services:
       SPRING_DATA_MONGODB_URI: mongodb://product-mongo-db:27017/product-service
       # OTEL_SERVICE_NAME: "product-service"
       SPRING_DATA_MONGODB_DATABASE: product-service
-      # SPRING_CONFIG_IMPORT: configserver:http://config-server:8888   
+      # SPRING_CONFIG_IMPORT: configserver:http://config-server:8888
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
   review-service:
@@ -600,7 +621,11 @@ services:
       file: common-config.yml
       service: config-client-microservice-config
     healthcheck:
-      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8001/actuator/health']
+      test:
+        [
+          "CMD-SHELL",
+          '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8001/actuator/health',
+        ]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -620,7 +645,7 @@ services:
       cart-mongo-db:
         condition: service_healthy
         restart: true
-      config-server: 
+      config-server:
         condition: service_healthy
         restart: true
 
@@ -631,7 +656,11 @@ services:
       file: common-config.yml
       service: config-client-microservice-config
     healthcheck:
-      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8003/actuator/health']
+      test:
+        [
+          "CMD-SHELL",
+          '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8003/actuator/health',
+        ]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -649,7 +678,7 @@ services:
       spring-cloud-gateway:
         condition: service_healthy
         restart: true
-      config-server: 
+      config-server:
         condition: service_healthy
         restart: true
       redis:
@@ -666,7 +695,11 @@ services:
       file: common-config.yml
       service: config-client-microservice-config
     healthcheck:
-      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8070/actuator/health']
+      test:
+        [
+          "CMD-SHELL",
+          '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8070/actuator/health',
+        ]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -699,7 +732,7 @@ services:
       user-service:
         condition: service_healthy
         restart: true
-      
+
     build:
       context: ../services/order-service
       dockerfile: Dockerfile
@@ -707,7 +740,11 @@ services:
       file: common-config.yml
       service: config-client-microservice-config
     healthcheck:
-      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8004/actuator/health']
+      test:
+        [
+          "CMD-SHELL",
+          '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8004/actuator/health',
+        ]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -732,10 +769,10 @@ services:
       spring-cloud-gateway:
         condition: service_healthy
         restart: true
-      config-server: 
+      config-server:
         condition: service_healthy
         restart: true
-      
+
     build:
       context: ../services/voucher-service
       dockerfile: Dockerfile
@@ -743,7 +780,11 @@ services:
       file: common-config.yml
       service: microservice-base-config
     healthcheck:
-      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8005/actuator/health']
+      test:
+        [
+          "CMD-SHELL",
+          '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8005/actuator/health',
+        ]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -763,7 +804,7 @@ services:
       order-service:
         condition: service_healthy
         restart: true
-      
+
     build:
       context: ../services/printer-service
       dockerfile: Dockerfile
@@ -771,7 +812,11 @@ services:
       file: common-config.yml
       service: microservice-base-config
     healthcheck:
-      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8006/actuator/health']
+      test:
+        [
+          "CMD-SHELL",
+          '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8006/actuator/health',
+        ]
       interval: 5s
       timeout: 5s
       retries: 30

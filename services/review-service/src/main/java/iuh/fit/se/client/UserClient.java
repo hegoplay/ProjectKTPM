@@ -1,16 +1,14 @@
 package iuh.fit.se.client;
 
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.stereotype.Component;
 
 import iuh.fit.se.dto.user.CustomerResponseDTO;
 import iuh.fit.se.dto.user.UserResponseDTO;
 import iuh.fit.se.dto.user.VendorResponseDTO;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 
-@Slf4j
-@RequiredArgsConstructor
+@Component
 public class UserClient {
 	private final WebClient webClient;
 

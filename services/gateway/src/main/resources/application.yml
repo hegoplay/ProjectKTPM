@@ -14,41 +14,41 @@ spring:
         - id: product-service-route
           uri: lb://PRODUCT-SERVICE
           predicates:
-            - Path=/api/products**
+            - Path=/api/products/**
         - id: review-service-route
           uri: lb://REVIEW-SERVICE
           predicates:
-            - Path=/api/reviews**
+            - Path=/api/reviews/**
         - id: cart-service-route
           uri: lb://CART-DETAIL-SERVICE
           predicates:
-            - Path=/api/cart-detail**
+            - Path=/api/cart-detail/**
         - id: order-service-route
           uri: lb://ORDER-SERVICE
           predicates:
-            - Path=/api/orders**
+            - Path=/api/orders/**
         - id: payment-service-route
           uri: lb://PAYMENT-SERVICE
           predicates:
-            - Path=/api/payments**
+            - Path=/api/payments/**
         - id: voucher-service-route
           uri: lb://VOUCHER-SERVICE
           predicates:
-            - Path=/api/vouchers**
+            - Path=/api/vouchers/**
         - id: printer-service-route
           uri: lb://PRINTER-SERVICE
           predicates:
-            - Path=/api/print-order**
+            - Path=/api/print-order/**
         - id: user-service-route
           uri: lb://USER-SERVICE
           predicates:
-            - Path=/api/users**
+            - Path=/api/users/**
   security:
-      oauth2:
-        resourceserver:
-          jwt:
-            issuer-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI:http://localhost:8180/realms/demo}
-            jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://localhost:8180/realms/demo/protocol/openid-connect/certs}
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI:http://localhost:8180/realms/demo}
+          jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://localhost:8180/realms/demo/protocol/openid-connect/certs}
 logging:
   level:
     root: INFO
@@ -80,7 +80,7 @@ info:
     name: "demo"
     description: "Demo keycloak"
     version: "1.0.0"
-      
+
 cors:
   allowed-origins:
     - http://localhost:8080
@@ -90,7 +90,7 @@ cors:
     - POST
     - PUT
     - DELETE
-    
+
 eureka:
   client:
     service-url:
