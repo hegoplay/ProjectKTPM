@@ -85,6 +85,7 @@ cors:
   allowed-origins:
     - http://localhost:8080
     - "*"
+    - http://localhost:3000
   allowed-methods:
     - GET
     - POST
