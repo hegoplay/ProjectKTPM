@@ -63,4 +63,9 @@ private final UserService userService;
 	    return ResponseEntity.ok(response);
 	}
 	
+	@GetMapping("/me")
+	public UserResponseDTO getCurrentUser(@AuthenticationPrincipal Jwt jwt) {
+		String username = JwtConverter.extractUsernameFromJwt(jwt);
+		return userService.getUserByUsername(username);
+	}
 }

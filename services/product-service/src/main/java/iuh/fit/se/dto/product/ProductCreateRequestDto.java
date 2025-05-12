@@ -22,8 +22,8 @@ public class ProductCreateRequestDto{
 	@PositiveOrZero(message = "Số lượng sản phẩm không được âm")
 	private Integer stock;
 	private String description;
-	@NotBlank(message = "Mã nhà cung cấp không được để trống")
-	@NotNull(message = "Mã nhà cung cấp không được để trống")
+	
+	@NotBlank(message = "Vendor ID không được để trống")
 	private String vendorId;
 	private String brand;
 	

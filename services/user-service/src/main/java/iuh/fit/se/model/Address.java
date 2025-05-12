@@ -2,6 +2,8 @@ package iuh.fit.se.model;
 
 import org.springframework.data.annotation.Id;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -17,9 +19,12 @@ public class Address {
 	@Id
 	@EqualsAndHashCode.Include
 	String addressId;
+	
 	String recipientName;
 	String recipientPhone;
+	
 	String recipientAddress;
+	
 	AddressType addressType;
 
 }
