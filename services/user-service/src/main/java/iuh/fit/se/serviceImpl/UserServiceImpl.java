@@ -97,7 +97,7 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public UserResponseDTO getUserByUsername(String username) {
-		// TODO Auto-generated method stub
+		
 		return userRepository.findByUsername(username).map(user -> userMapper.toUserResponseDTO(user))
 				.orElseThrow(() -> new RuntimeException("User not found"));
 	}

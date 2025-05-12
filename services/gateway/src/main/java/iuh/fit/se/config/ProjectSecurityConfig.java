@@ -55,7 +55,7 @@ public class ProjectSecurityConfig {
 
         http
         	.securityContextRepository(NoOpServerSecurityContextRepository.getInstance()) // Tránh lưu session
-            .csrf(Customizer.withDefaults())
+            .csrf(csrf -> csrf.disable()) // Tắt CSRF
             .authorizeExchange(authorize -> authorize
                     .pathMatchers(                
                             "/actuator/**", "/api/payments/**").permitAll() // Mở quyền truy cập Actuator
@@ -73,7 +73,7 @@ public class ProjectSecurityConfig {
         corsConfig.setAllowedOrigins(corsProperties.getAllowedOrigins()); // Cho phép frontend truy cập
         corsConfig.setAllowedMethods(corsProperties.getAllowedMethods());
         corsConfig.setAllowedHeaders(List.of("*"));
-        corsConfig.setAllowCredentials(true);
+        corsConfig.setAllowCredentials(false);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", corsConfig);
