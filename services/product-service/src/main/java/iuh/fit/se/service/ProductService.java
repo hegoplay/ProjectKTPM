@@ -13,6 +13,7 @@ public interface ProductService {
 	Mono<ProductResponseDto> createProduct(ProductCreateRequestDto dto);
 	Mono<ProductResponseDto> getProductById(String id);
 	Mono<CustomPage<ProductResponseDto>> searchProducts(SearchCriteria criteria, Pageable pageable);
+	Mono<CustomPage<ProductResponseDto>> getProductsByVendorId(String vendorId, String productName, Pageable pageable);
 	
 	Mono<Void> updateProduct(String id, ProductUpdateRequestDto dto);
 	Mono<Void> increaseProductQuantity(String id, Integer quantity);

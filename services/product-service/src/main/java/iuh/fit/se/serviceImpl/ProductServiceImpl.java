@@ -17,6 +17,7 @@ import iuh.fit.se.dto.CustomPage;
 import iuh.fit.se.dto.filter.BaseProductFilter;
 import iuh.fit.se.dto.filter.PriceRangeFilter;
 import iuh.fit.se.dto.filter.ProductFilter;
+import iuh.fit.se.dto.filter.ProductNameFilter;
 import iuh.fit.se.dto.filter.ProductNewFilter;
 import iuh.fit.se.dto.filter.RatingFilter;
 import iuh.fit.se.dto.product.ProductCreateRequestDto;
@@ -342,6 +343,46 @@ public class ProductServiceImpl implements ProductService {
 					product.setStock(product.getStock() + quantity);
 					return productTemplate.save(product.getProductId(), product);
 				}).then();
+	}
+
+	@Override
+	public Mono<CustomPage<ProductResponseDto>> getProductsByVendorId(String vendorId, String productName,
+			Pageable pageable) {
+		// TODO Auto-generated method stub
+		Query query = new Query();
+		query.addCriteria(Criteria.where("vendorId").is(vendorId));
+		
+		// Apply filters using Decorator pattern
+		ProductFilter filter = new BaseProductFilter();
+		if (productName != null) {
+			filter = new ProductNameFilter(filter, productName);
+		}
+
+		query = filter.applyFilter(query);
+
+		// Count total elements
+		Mono<Long> countMono = mongoTemplate.count(query, Product.class);
+		
+		query.with(pageable);		// Fetch products
+
+		// Apply pagination and map to response
+		Flux<ProductResponseDto> pagedProducts = mongoTemplate.find(query, Product.class)
+				.map(this::mapProductToResponseDto);
+
+		// Convert to CustomPage
+		return pagedProducts.collectList().zipWith(countMono).map(tuple -> {
+			List<ProductResponseDto> content = tuple.getT1();
+			long totalElements = tuple.getT2();
+			int totalPages = (int) Math.ceil((double) totalElements / pageable.getPageSize());
+
+			return new CustomPage<>(
+					content,
+					pageable.getPageNumber(),
+					pageable.getPageSize(),
+					totalElements,
+					totalPages
+			);
+		});
 	}
 	
 }
