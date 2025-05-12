@@ -13,11 +13,11 @@ public class JwtConverter {
         return parts[parts.length - 1]; // Lấy phần cuối cùng là realmName
     }
 	public static String extractUsernameFromJwt(Jwt jwt) {
-        String issuer = jwt.getClaimAsString("username");
-        if (issuer == null) {
+        String username = jwt.getClaimAsString("username");
+        if (username == null) {
             throw new IllegalStateException("Username is missing in JWT");
         }
         // Giả sử issuer có dạng http://<host>/realms/<realmId>
-        return issuer; // Lấy phần cuối cùng là realmName
+        return username; // Lấy phần cuối cùng là realmName
     }
 }	
