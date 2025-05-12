@@ -89,6 +89,7 @@ cors:
     - POST
     - PUT
     - DELETE
+    - OPTIONS 
 
 eureka:
   client:
