@@ -55,7 +55,7 @@ public class ProjectSecurityConfig {
 
         http
         	.securityContextRepository(NoOpServerSecurityContextRepository.getInstance()) // Tránh lưu session
-            .csrf(Customizer.withDefaults())
+            .csrf(csrf -> csrf.disable()) // Tắt CSRF
             .authorizeExchange(authorize -> authorize
                     .pathMatchers(                
                             "/actuator/**", "/api/payments/**").permitAll() // Mở quyền truy cập Actuator
