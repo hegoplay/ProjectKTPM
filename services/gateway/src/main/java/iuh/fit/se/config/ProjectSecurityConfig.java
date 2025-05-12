@@ -73,7 +73,7 @@ public class ProjectSecurityConfig {
         corsConfig.setAllowedOrigins(corsProperties.getAllowedOrigins()); // Cho phép frontend truy cập
         corsConfig.setAllowedMethods(corsProperties.getAllowedMethods());
         corsConfig.setAllowedHeaders(List.of("*"));
-        corsConfig.setAllowCredentials(true);
+        corsConfig.setAllowCredentials(false);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", corsConfig);
