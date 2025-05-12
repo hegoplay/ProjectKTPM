@@ -351,14 +351,7 @@ public class ProductServiceImpl implements ProductService {
 		// TODO Auto-generated method stub
 		Query query = new Query();
 		query.addCriteria(Criteria.where("vendorId").is(vendorId));
-		
-		// Apply filters using Decorator pattern
-		ProductFilter filter = new BaseProductFilter();
-		if (productName != null) {
-			filter = new ProductNameFilter(filter, productName);
-		}
-
-		query = filter.applyFilter(query);
+		query.addCriteria(Criteria.where("productName").regex(productName, "i"));
 
 		// Count total elements
 		Mono<Long> countMono = mongoTemplate.count(query, Product.class);

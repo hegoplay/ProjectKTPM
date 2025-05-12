@@ -120,9 +120,9 @@ public class ProductController {
 	@GetMapping("/vendors/{vendorId}")
     public Mono<CustomPage<ProductResponseDto>> searchProductByVendorId(
     		@PathVariable String vendorId,
-            @RequestParam String productName,
+            @RequestParam(defaultValue="") String productName,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "60") int size) {
+            @RequestParam(defaultValue = "10") int size) {
 
         Pageable pageable = PageRequest.of(page, size);
         return productService.getProductsByVendorId(vendorId, productName, pageable);
