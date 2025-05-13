@@ -285,7 +285,7 @@ public class ProductServiceImpl implements ProductService {
         }
 
         // Count total elements
-        Mono<Long> countMono = mongoTemplate.count(query, Product.class);
+        Mono<Long> countMono = mongoTemplate.count(new Query(), Product.class);
         
         query.with(pageable);		// Fetch products
 
@@ -354,7 +354,7 @@ public class ProductServiceImpl implements ProductService {
 		query.addCriteria(Criteria.where("productName").regex(productName, "i"));
 
 		// Count total elements
-		Mono<Long> countMono = mongoTemplate.count(query, Product.class);
+		Mono<Long> countMono = mongoTemplate.count(new Query(), Product.class);
 		
 		query.with(pageable);		// Fetch products
 

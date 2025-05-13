@@ -515,7 +515,7 @@ services:
       retries: 30
       start_period: 10s
     environment:
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://5eac-125-235-239-196.ngrok-free.app/realms/demo
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://puzzles-spanking-firm-reads.trycloudflare.com/realms/demo
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak-server:8180/realms/demo/protocol/openid-connect/certs
     ports:
       - "8080:8080"
@@ -554,7 +554,7 @@ services:
       SPRING_DATA_MONGODB_URI: mongodb://user-mongo-db:27017/user-service
       # OTEL_SERVICE_NAME: "user-service"
       SPRING_DATA_MONGODB_DATABASE: user-service
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://5eac-125-235-239-196.ngrok-free.app/realms/demo
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://puzzles-spanking-firm-reads.trycloudflare.com/realms/demo
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak-server:8180/realms/demo/protocol/openid-connect/certs
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
