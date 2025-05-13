@@ -11,3 +11,4 @@
 /temp
 
 /keycloak/keycloak-data/h2/keycloakdb.trace.db
+/keycloak/keycloak-data/h2/keycloakdb.mv.db
