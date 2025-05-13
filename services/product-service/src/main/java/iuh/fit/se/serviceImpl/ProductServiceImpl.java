@@ -258,55 +258,64 @@ public class ProductServiceImpl implements ProductService {
 				}).map(this::mapProductToResponseDto);
 	}
 	
-	@Override
 	public Mono<CustomPage<ProductResponseDto>> searchProducts(SearchCriteria criteria, Pageable pageable) {
-		Query query = new Query();
-        query.addCriteria(Criteria.where("productName").regex(criteria.productName(), "i"));
-        query.addCriteria(Criteria.where("isShow").is(true));
-        
-        // Apply filters using Decorator pattern
-        ProductFilter filter = new BaseProductFilter();
-        if (criteria.minPrice() != null && criteria.maxPrice() != null) {
-            filter = new PriceRangeFilter(filter, criteria.minPrice(), criteria.maxPrice());
-        }
-        if (criteria.isNew() != null) {
-            filter = new ProductNewFilter(filter, criteria.isNew());
-        }
-        if (criteria.minRating() != null) {
-            filter = new RatingFilter(filter, criteria.minRating());
-        }
+	    Query query = new Query();
+	    query.addCriteria(Criteria.where("productName").regex(criteria.productName(), "i"));
+	    query.addCriteria(Criteria.where("isShow").is(true));
+	    
+	    // Log initial query
+	    System.out.println("Initial query: " + query);
 
-        query = filter.applyFilter(query);
+	    // Apply filters using Decorator pattern
+	    ProductFilter filter = new BaseProductFilter();
+	    if (criteria.minPrice() != null && criteria.maxPrice() != null) {
+	        filter = new PriceRangeFilter(filter, criteria.minPrice(), criteria.maxPrice());
+	    }
+	    if (criteria.isNew() != null) {
+	        filter = new ProductNewFilter(filter, criteria.isNew());
+	    }
+	    if (criteria.minRating() != null) {
+	        filter = new RatingFilter(filter, criteria.minRating());
+	    }
 
-        // Apply sorting using Strategy pattern
-        if (criteria.sort() != null && sortStrategies.containsKey(criteria.sort())) {
-            SortStrategy sortStrategy = sortStrategies.get(criteria.sort());
-            query = sortStrategy.applySort(query, getSortField(criteria.sort()));
-        }
+	    query = filter.applyFilter(query);
+	    System.out.println("Query after filters: " + query);
 
-        // Count total elements
-        Mono<Long> countMono = mongoTemplate.count(new Query(), Product.class);
-        
-        query.with(pageable);		// Fetch products
+	    // Apply sorting using Strategy pattern
+	    if (criteria.sort() != null && sortStrategies.containsKey(criteria.sort())) {
+	        SortStrategy sortStrategy = sortStrategies.get(criteria.sort());
+	        query = sortStrategy.applySort(query, getSortField(criteria.sort()));
+	    }
+	    System.out.println("Query after sorting: " + query);
 
-        // Apply pagination and map to response
-        Flux<ProductResponseDto> pagedProducts = mongoTemplate.find(query, Product.class)
-                .map(this::mapProductToResponseDto);
+	    // Count total elements
+	    Mono<Long> countMono = mongoTemplate.count(query, Product.class);
+	    
+	    query.with(pageable); // Fetch products
+	    System.out.println("Pageable: page=" + pageable.getPageNumber() + ", size=" + pageable.getPageSize());
 
-        // Convert to CustomPage
-        return pagedProducts.collectList().zipWith(countMono).map(tuple -> {
-            List<ProductResponseDto> content = tuple.getT1();
-            long totalElements = tuple.getT2();
-            int totalPages = (int) Math.ceil((double) totalElements / pageable.getPageSize());
+	    // Apply pagination and map to response
+	    Flux<ProductResponseDto> pagedProducts = mongoTemplate.find(query, Product.class)
+	            .map(this::mapProductToResponseDto);
 
-            return new CustomPage<>(
-                    content,
-                    pageable.getPageNumber(),
-                    pageable.getPageSize(),
-                    totalElements,
-                    totalPages
-            );
-        });
+	    // Convert to CustomPage
+	    return pagedProducts.collectList().zipWith(countMono).map(tuple -> {
+	        List<ProductResponseDto> content = tuple.getT1();
+	        long totalElements = tuple.getT2();
+	        int totalPages = (int) Math.ceil((double) totalElements / pageable.getPageSize());
+
+	        System.out.println("totalElements: " + totalElements + 
+	                          ", pageSize: " + pageable.getPageSize() + 
+	                          ", totalPages: " + totalPages);
+
+	        return new CustomPage<>(
+	                content,
+	                pageable.getPageNumber(),
+	                pageable.getPageSize(),
+	                totalElements,
+	                totalPages
+	        );
+	    });
 	}
 	
 	private ProductResponseDto mapProductToResponseDto(Product product) {
@@ -354,7 +363,7 @@ public class ProductServiceImpl implements ProductService {
 		query.addCriteria(Criteria.where("productName").regex(productName, "i"));
 
 		// Count total elements
-		Mono<Long> countMono = mongoTemplate.count(new Query(), Product.class);
+		Mono<Long> countMono = mongoTemplate.count(query, Product.class);
 		
 		query.with(pageable);		// Fetch products
 
