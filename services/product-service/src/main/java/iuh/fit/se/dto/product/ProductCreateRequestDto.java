@@ -35,8 +35,9 @@ public class ProductCreateRequestDto{
 //	@Size(max = 5 * 1024 * 1024, message = "Kích thước tệp không được vượt quá 5MB")
 	@NotNull(message = "Ảnh bìa không được để trống")
 	private FilePart coverImage;
-//	@FileSizeList(max = 5 * 1024 * 1024, message = "Kích thước mỗi ảnh không được vượt quá 5MB")
+	
 	@Size(min = 3, max = 9, message = "Số lượng ảnh phải từ 3 đến 9")
+	
 	private List<FilePart> images;
 //	@Size(max = 10 * 1024 * 1024, message = "Kích thước video không được vượt quá 10MB")
 	@NotNull(message = "Video không được để trống")

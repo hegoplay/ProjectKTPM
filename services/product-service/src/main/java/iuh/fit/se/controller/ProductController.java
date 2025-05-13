@@ -111,7 +111,7 @@ public class ProductController {
             @RequestParam(required = false) String sortKey,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "60") int size) {
-
+		
 		SearchCriteria criteria = new SearchCriteria(productName, minPrice, maxPrice, isNew, minRating, sortKey);
 
         Pageable pageable = PageRequest.of(page, size);
