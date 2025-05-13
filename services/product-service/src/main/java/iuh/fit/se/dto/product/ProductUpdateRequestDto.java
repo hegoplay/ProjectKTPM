@@ -14,11 +14,8 @@ import lombok.Data;
 @Data
 public class ProductUpdateRequestDto{
 	
-	@NotBlank(message = "Tên sản phẩm không được để trống")
 	private String productName;
-	@NotNull(message = "Giá sản phẩm không được để trống")
 	private Double price;
-	@NotNull(message = "Số lượng sản phẩm không được để trống")
 	private Integer stock;
 	private String description;
 	private String brand;

@@ -177,12 +177,7 @@ public class ProductServiceImpl implements ProductService {
 	                        .flatMap(tuple -> {
 	                            log.info("Entering Mono.zip flatMap");
 	                            // Cập nhật thông tin sản phẩm
-	                            product.setProductName(dto.getProductName());
-	                            product.setPrice(dto.getPrice());
-	                            product.setStock(dto.getStock());
-	                            product.setDescription(dto.getDescription());
-	                            product.setFirstCategories(dto.getFirstCategories());
-	                            product.setSecondCategories(dto.getSecondCategories());
+	                            productMapper.updateFromDto(dto, product);
 	                            log.info("Product name: {}", dto.getProductName());
 	                            // Cập nhật hình ảnh
 	                            Images images = new Images();
