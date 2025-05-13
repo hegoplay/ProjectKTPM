@@ -36,6 +36,7 @@ import iuh.fit.se.service.ProductService;
 import iuh.fit.se.service.StatisticUpdateService;
 import iuh.fit.se.service.ThirdPartyService;
 import iuh.fit.se.template.ProductTemplate;
+import iuh.fit.se.util.MongoDBQueryUtil;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -176,12 +177,7 @@ public class ProductServiceImpl implements ProductService {
 	                        .flatMap(tuple -> {
 	                            log.info("Entering Mono.zip flatMap");
 	                            // Cập nhật thông tin sản phẩm
-	                            product.setProductName(dto.getProductName());
-	                            product.setPrice(dto.getPrice());
-	                            product.setStock(dto.getStock());
-	                            product.setDescription(dto.getDescription());
-	                            product.setFirstCategories(dto.getFirstCategories());
-	                            product.setSecondCategories(dto.getSecondCategories());
+	                            productMapper.updateFromDto(dto, product);
 	                            log.info("Product name: {}", dto.getProductName());
 	                            // Cập nhật hình ảnh
 	                            Images images = new Images();
@@ -290,9 +286,7 @@ public class ProductServiceImpl implements ProductService {
 	    System.out.println("Query after sorting: " + query);
 
 	    // Create a new query for counting, copying only the criteria
-	    Query countQuery = new Query();
-	    countQuery.getQueryObject().putAll(query.getQueryObject()); // Copy the query criteria
-	    System.out.println("Count query: " + countQuery);
+	    Query countQuery = MongoDBQueryUtil.cloneQuery(query);
 
 	    // Count total elements using the count query
 	    Mono<Long> countMono = mongoTemplate.count(countQuery, Product.class);

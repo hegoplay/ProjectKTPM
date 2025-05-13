@@ -1,19 +1,19 @@
 services:
   
-  # product-mongo-db:
-  #   container_name: product-mongo-db-review
-  #   extends:
-  #     file: common-config.yml
-  #     service: network-deploy-service
-  #   image: mongo
-  #   ports:
-  #     - "27017:27017"
-  #   healthcheck:
-  #     test: ["CMD","mongosh", "--eval", "db.adminCommand('ping')"]
-  #     interval: 5s
-  #     timeout: 5s
-  #     retries: 3
-  #     start_period: 5s
+  product-mongo-db:
+    container_name: product-mongo-db-review
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+    image: mongo
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD","mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
   # review-mongo-db:
   #   container_name: review-mongo-db-review
   #   extends:
