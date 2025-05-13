@@ -10,6 +10,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.CriteriaDefinition;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
@@ -17,7 +18,6 @@ import iuh.fit.se.dto.CustomPage;
 import iuh.fit.se.dto.filter.BaseProductFilter;
 import iuh.fit.se.dto.filter.PriceRangeFilter;
 import iuh.fit.se.dto.filter.ProductFilter;
-import iuh.fit.se.dto.filter.ProductNameFilter;
 import iuh.fit.se.dto.filter.ProductNewFilter;
 import iuh.fit.se.dto.filter.RatingFilter;
 import iuh.fit.se.dto.product.ProductCreateRequestDto;
@@ -259,6 +259,7 @@ public class ProductServiceImpl implements ProductService {
 	}
 	
 	public Mono<CustomPage<ProductResponseDto>> searchProducts(SearchCriteria criteria, Pageable pageable) {
+	    // Create base query
 	    Query query = new Query();
 	    query.addCriteria(Criteria.where("productName").regex(criteria.productName(), "i"));
 	    query.addCriteria(Criteria.where("isShow").is(true));
@@ -288,10 +289,16 @@ public class ProductServiceImpl implements ProductService {
 	    }
 	    System.out.println("Query after sorting: " + query);
 
-	    // Count total elements
-	    Mono<Long> countMono = mongoTemplate.count(query, Product.class);
+	    // Create a new query for counting, copying only the criteria
+	    Query countQuery = new Query();
+	    countQuery.getQueryObject().putAll(query.getQueryObject()); // Copy the query criteria
+	    System.out.println("Count query: " + countQuery);
+
+	    // Count total elements using the count query
+	    Mono<Long> countMono = mongoTemplate.count(countQuery, Product.class);
 	    
-	    query.with(pageable); // Fetch products
+	    // Apply pagination to the original query for fetching products
+	    query.with(pageable);
 	    System.out.println("Pageable: page=" + pageable.getPageNumber() + ", size=" + pageable.getPageSize());
 
 	    // Apply pagination and map to response
@@ -362,8 +369,12 @@ public class ProductServiceImpl implements ProductService {
 		query.addCriteria(Criteria.where("vendorId").is(vendorId));
 		query.addCriteria(Criteria.where("productName").regex(productName, "i"));
 
+		
+		Query queryCount = new Query();
+		queryCount.addCriteria(Criteria.where("vendorId").is(vendorId));
+		queryCount.addCriteria(Criteria.where("productName").regex(productName, "i"));
 		// Count total elements
-		Mono<Long> countMono = mongoTemplate.count(query, Product.class);
+		Mono<Long> countMono = mongoTemplate.count(queryCount, Product.class);
 		
 		query.with(pageable);		// Fetch products
 
