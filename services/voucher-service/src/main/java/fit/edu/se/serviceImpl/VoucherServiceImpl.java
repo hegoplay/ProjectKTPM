@@ -1,5 +1,6 @@
 package fit.edu.se.serviceImpl;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.cache.annotation.CacheEvict;
@@ -109,6 +110,19 @@ public class VoucherServiceImpl implements VoucherService{
 			})
 			.orElseThrow(() -> new RuntimeException("Voucher not found"));
 		return voucherMapper.toVoucherResponseDto(orElseThrow);
+	}
+
+	@Override
+	public List<VoucherResponseDto> getVouchersByVendorIdAvailable(String vendorId) {
+		// TODO Auto-generated method stub
+		List<Voucher> vouchers = voucherRepository.findByVendorId(vendorId);
+		List<VoucherResponseDto> list = vouchers.stream()
+			.filter(voucher -> voucher.getEndDate().isAfter(java.time.LocalDate.now()))
+			.filter(voucher -> voucher.getStartDate().isBefore(voucher.getEndDate()))
+			.filter(voucher -> voucher.getUsesCount() > 0)
+			.map(voucherMapper::toVoucherResponseDto)
+			.toList();
+		return list;
 	}
 	
 
