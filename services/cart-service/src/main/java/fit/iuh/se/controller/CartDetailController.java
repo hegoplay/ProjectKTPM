@@ -27,7 +27,7 @@ public class CartDetailController {
 	
 	private final CartDetailService cartDetailService;
 	
-	@GetMapping(path = "/customer/{userId}")
+	@GetMapping(path = "/customer/{userId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
 	public Flux<CartDetailResponse> getAllCartDetails(@PathVariable String userId) {
 		return cartDetailService.getAllCartDetails(userId);
 		 
