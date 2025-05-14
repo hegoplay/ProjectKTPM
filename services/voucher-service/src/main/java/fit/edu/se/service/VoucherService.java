@@ -1,5 +1,6 @@
 package fit.edu.se.service;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -17,5 +18,6 @@ public interface VoucherService {
 	Page<VoucherResponseDto> getVouchersByVendorId(String vendorId, int page, int size);
 	Page<VoucherResponseDto> getAllVouchers(int page, int size);
 	VoucherResponseDto increaseUsesCount(String voucherId, int usesCount);
+	List<VoucherResponseDto> getVouchersByVendorIdAvailable(String vendorId);
 	
 }

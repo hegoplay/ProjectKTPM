@@ -405,6 +405,8 @@ services:
       timeout: 5s
       retries: 3
       start_period: 5s
+    volumes:
+      - ./db-volume/cart-mongo-data:/data/db
   order-mysql-db:
     container_name: order-mysql-db-review
     extends:

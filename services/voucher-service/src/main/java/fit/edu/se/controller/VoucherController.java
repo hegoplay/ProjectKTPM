@@ -1,5 +1,7 @@
 package fit.edu.se.controller;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -40,6 +42,13 @@ public class VoucherController {
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "10") int size) {
 		Page<VoucherResponseDto> list = voucherService.getVouchersByVendorId(vendorId,page, size);
+		return ResponseEntity.ok(list);
+	}
+	
+	@GetMapping("/vendor/{vendorId}/available")
+	public ResponseEntity<List<VoucherResponseDto>> getVouchersByVendorIdAvailable(
+			@PathVariable String vendorId) {
+		List<VoucherResponseDto> list = voucherService.getVouchersByVendorIdAvailable(vendorId);
 		return ResponseEntity.ok(list);
 	}
 	

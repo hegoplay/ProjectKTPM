@@ -18,28 +18,15 @@ public class VoucherClient {
 		
 	}
 	
-	private Mono<ClientResponse> jwtFilter(ClientRequest request, ExchangeFunction next) {
-        return Mono.deferContextual(ctx -> {
-            // Lấy JWT từ context hoặc sử dụng giá trị mặc định
-            String jwt = ctx.getOrDefault("jwt", "").toString();
-            
-            // Tạo request mới nếu có JWT
-            ClientRequest filteredRequest = jwt.isEmpty()
-                ? request
-                : ClientRequest.from(request)
-                    .header("Authorization", "Bearer " + jwt)
-                    .build();
-            
-            return next.exchange(filteredRequest);
-        });
-    }
-	
-	
 	public Mono<VoucherResponseDto> getVoucherById(String voucherId) {
 		return webClient.get()
 				.uri("/api/vouchers/{voucherId}", voucherId)
 				.retrieve()
-				.bodyToMono(VoucherResponseDto.class);
+				.bodyToMono(VoucherResponseDto.class)
+				.onErrorResume(e -> {
+					System.out.println("Error occurred while fetching voucher: " + e.getMessage());
+					return Mono.empty();
+				});
 	}
 	public Mono<VoucherResponseDto> decrementUsesCount(String voucherId) {
 		return webClient.put()

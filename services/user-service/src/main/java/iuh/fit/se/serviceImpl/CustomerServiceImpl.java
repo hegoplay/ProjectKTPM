@@ -21,6 +21,7 @@ import iuh.fit.se.dto.keycloak.KeycloakUserEvent;
 import iuh.fit.se.mapper.CustomerMapper;
 import iuh.fit.se.mapper.UserRepresentationMapper;
 import iuh.fit.se.model.Address;
+import iuh.fit.se.model.AddressType;
 import iuh.fit.se.model.BankAccount;
 import iuh.fit.se.model.Customer;
 import iuh.fit.se.model.UserRole;
@@ -162,7 +163,17 @@ public class CustomerServiceImpl implements CustomerService{
 			Customer customer = customerOptional.get();
 			Address address = customerMapper.toAddress(addressDto);
 			address.setAddressId(UUID.randomUUID().toString());
-			customer.addAddress(address);;
+			customer.addAddress(address);
+			if (addressDto.addressType()== null) {
+				address.setAddressType(AddressType.NORMAL);
+			}
+			if (addressDto.addressType() == AddressType.DEFAULT) {
+				customer.getAddress().forEach(a -> {
+					if (a.getAddressType() == AddressType.DEFAULT) {
+						a.setAddressType(AddressType.NORMAL);
+					}
+				});
+			}
 			customerRepository.save(customer);
 			return customerMapper.toCustomerResponseDTO(customer);
 		} else {

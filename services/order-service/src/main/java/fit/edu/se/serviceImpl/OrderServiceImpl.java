@@ -93,7 +93,7 @@ public class OrderServiceImpl implements OrderService {
 							});
 				}).collectList()
 						.flatMap(products -> {
-							if (dto.getTotalPrice() == null) {
+							if (dto.getVoucherId() != null) {
 								return voucherClient.getVoucherById(dto.getVoucherId())
 										.switchIfEmpty(Mono.error(
 												new RuntimeException("Voucher not found: " + dto.getVoucherId())))
