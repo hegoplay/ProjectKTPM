@@ -21,7 +21,6 @@ public class ProductClient {
 	public Mono<ProductResponseDto> getProductById(String productId) {
 	    return webClient.get()
 	        .uri("/api/products/{productId}", productId)
-	        .accept(MediaType.APPLICATION_JSON)
 	        .retrieve()
 	        .bodyToMono(ProductResponseDto.class)
 	        .doOnError(error -> log.error("Error fetching product with ID {}: {}", productId, error.getMessage()));
