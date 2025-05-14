@@ -104,7 +104,7 @@ public class ProductServiceImpl implements ProductService {
 		// TODO Auto-generated method stub
 		return productTemplate
 				.findById(id)
-				.flatMap(product -> statisticUpdateService.updateVisitedProduct(id).thenReturn(product))
+//				.flatMap(product -> statisticUpdateService.updateVisitedProduct(id).thenReturn(product))
 				.map(this::mapProductToResponseDto);
 	}
 
