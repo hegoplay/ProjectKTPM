@@ -118,7 +118,7 @@ public class VoucherServiceImpl implements VoucherService{
 		List<Voucher> vouchers = voucherRepository.findByVendorId(vendorId);
 		List<VoucherResponseDto> list = vouchers.stream()
 			.filter(voucher -> voucher.getEndDate().isAfter(java.time.LocalDate.now()))
-			.filter(voucher -> voucher.getStartDate().isBefore(voucher.getEndDate()))
+			.filter(voucher -> voucher.getStartDate().isBefore(java.time.LocalDate.now()))
 			.filter(voucher -> voucher.getUsesCount() > 0)
 			.map(voucherMapper::toVoucherResponseDto)
 			.toList();
