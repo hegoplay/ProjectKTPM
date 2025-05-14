@@ -45,7 +45,7 @@ public class ProductController {
                         .body(product));
 	}
 	
-	@GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(value = "/{id}")
 	public Mono<ResponseEntity<ProductResponseDto>> getProductById(@PathVariable String id) {
 		return productService.getProductById(id)
 				.map(product -> ResponseEntity.ok()

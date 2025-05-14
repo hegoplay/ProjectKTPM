@@ -108,7 +108,6 @@ public class CartDetailServiceImpl implements CartDetailService{
 		                cartDetailResponseDto.setTotalPrice(productResponseDto.getPrice() * cartDetailResponseDto.getQuantity());
 		                return cartDetailResponseDto;
 					}));
-
 	}
 
 }
