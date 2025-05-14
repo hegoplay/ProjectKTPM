@@ -20,10 +20,19 @@ public class ProductClient {
 	
 	public Mono<ProductResponseDto> getProductById(String productId) {
 	    return webClient.get()
-	        .uri("/api/products/{productId}", productId)
-	        .retrieve()
-	        .bodyToMono(ProductResponseDto.class)
-	        .doOnError(error -> log.error("Error fetching product with ID {}: {}", productId, error.getMessage()));
+	            .uri("/api/products/{productId}", productId)
+//	            .header("Authorization", "Bearer " + getToken())
+	            .exchangeToMono(response -> {
+	                if (response.statusCode().isError()) {
+	                    return response.bodyToMono(String.class)
+	                            .flatMap(body -> {
+	                                log.error("Error response: {} - {}", response.statusCode(), body);
+	                                return Mono.error(new RuntimeException("ProductService error"));
+	                            });
+	                }
+	                return response.bodyToMono(ProductResponseDto.class);
+	            });
+//	            .doOnRequest(request -> log.info("Request headers: {}", request.headers()));
 	}
 }
 
