@@ -31,6 +31,5 @@ public interface ProductMapper {
 	@Mapping(target = "productId", ignore = true) // Ignore the id field in the target entity
 	@Mapping(target = "images", ignore = true) // Ignore the images field in the target entity
 // if null ignore
-	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 	void updateFromDto(ProductUpdateRequestDto dto, @MappingTarget Product product);
 }
