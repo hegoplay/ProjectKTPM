@@ -10,6 +10,7 @@ public class UserResponseDTO {
     private String username;
     private String email;
     private String fullName;
+    private String phoneNumber;
     private LocalDateTime createdAt;
     private String imgUrl;
 }
