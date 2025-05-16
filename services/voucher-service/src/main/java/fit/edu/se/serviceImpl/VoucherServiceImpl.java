@@ -26,6 +26,7 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class VoucherServiceImpl implements VoucherService{
 	VoucherRepository voucherRepository;
+//	UserClient userClient;
 	VoucherMapper voucherMapper;
 	
 	@Override
@@ -44,6 +45,7 @@ public class VoucherServiceImpl implements VoucherService{
 		// TODO Auto-generated method stub
 		return voucherRepository.findById(voucherId)
 			.map(voucherMapper::toVoucherResponseDto)
+			
 			.orElseThrow(() -> new RuntimeException("Voucher not found"));
 
 		
