@@ -351,6 +351,9 @@ public class ProductServiceImpl implements ProductService {
 				.switchIfEmpty(Mono.error(new RuntimeException("Not enough stock: " + id)))
 				.flatMap(product -> {
 					product.setStock(product.getStock() + quantity);
+					if (quantity < 0) {
+						product.setSoldCount(product.getSoldCount() + quantity);
+					}
 					return productTemplate.save(product.getProductId(), product);
 				}).then();
 	}
