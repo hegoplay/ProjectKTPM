@@ -8,14 +8,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record VoucherUpdateRequestDto(
-		
 		@NotNull
 		@NotBlank(message = "Voucher name cannot be blank")
 		String voucherName,
-		String vendorId,
-		@NotBlank
+		@NotNull
 		LocalDate startDate,
-		@NotBlank
+		@NotNull
 		LocalDate endDate,
 		@Min(value =0, message = "Minimum price required must be greater than 0")
 		Double minPriceRequired,
