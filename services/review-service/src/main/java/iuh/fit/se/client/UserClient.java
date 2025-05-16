@@ -25,7 +25,7 @@ public class UserClient {
 	        .bodyToMono(UserResponseDTO.class)
 	        .onErrorResume(e -> {
 	        	log.error("Error occurred while fetching user: " + e.getMessage());
-	        	return Mono.empty();
+	        	return Mono.just(UserResponseDTO.builder().build());
 	        });
 	}
 	
