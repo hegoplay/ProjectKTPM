@@ -25,6 +25,7 @@ public class UserClient {
 	        .bodyToMono(UserResponseDTO.class)
 	        .onErrorResume(e -> {
 	        	log.error("Error occurred while fetching user: " + e.getMessage());
+	        	log.info("TEST AGAIN");
 	        	UserResponseDTO userResponseDTO = UserResponseDTO.builder()
 	        			.userId(userId)
 	        			.build();
