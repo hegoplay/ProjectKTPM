@@ -42,16 +42,14 @@ public class ReviewServiceImpl implements ReviewService {
 		return Mono.just(reviewCreateRequestDto).map(reviewMapper::fromReviewCreateRequestToEntity).map(review -> {
 			review.setReviewId(UUID.randomUUID().toString());
 			return review;
-		})
-			.flatMap(review -> userClient.getCustomerById(review.getCustomerId()).thenReturn(review))
-			.flatMap(reviewRepository::save)
-			.flatMap(
-				review -> Mono
-					.zip(fetchReviewWithCustomer(review),
-						reviewRepositoryCustom.findAverageRatingByProductId(review.getProductId())
-							.flatMap(avgRating -> productClient.callUpdateAvgRating(
-									reviewCreateRequestDto.getProductId(), avgRating)))
-					.map(tuple -> tuple.getT1()));
+		}).flatMap(review -> userClient.getCustomerById(review.getCustomerId()).thenReturn(review))
+				.flatMap(reviewRepository::save).flatMap(
+						review -> Mono
+								.zip(fetchReviewWithCustomer(review),
+										reviewRepositoryCustom.findAverageRatingByProductId(review.getProductId())
+												.flatMap(avgRating -> productClient.callUpdateAvgRating(
+														reviewCreateRequestDto.getProductId(), avgRating)))
+								.map(tuple -> tuple.getT1()));
 	}
 
 	@Override
@@ -63,7 +61,18 @@ public class ReviewServiceImpl implements ReviewService {
 		}
 		Mono<Long> countMono = reviewRepository.countByProductId(productId);
 		Flux<ReviewResponseDto> reviewsFlux = reviewRepository.findByProductId(productId).skip(skip).take(size)
-				.map(reviewMapper::fromEntityToReviewResponse);
+				.flatMap(review -> {
+					// Fetch customer details for each review
+					Mono<UserResponseDTO> customerResponse = userClient.getUserById(review.getCustomerId());
+					ReviewResponseDto reviewResponseDto = reviewMapper.fromEntityToReviewResponse(review);
+					return customerResponse.map(user -> {
+						reviewResponseDto.setCustomer(user);
+						return reviewResponseDto;
+					});
+				})
+
+		;
+		// Fetch customer details for each review
 
 		return Mono.zip(countMono, reviewsFlux.collectList()).map(tuple -> {
 			long total = tuple.getT1();
@@ -84,14 +93,11 @@ public class ReviewServiceImpl implements ReviewService {
 	@Override
 	public Mono<ReviewResponseDto> updateReview(String reviewId, ReviewUpdateDto reviewCreateRequestDto) {
 		// TODO Auto-generated method stub
-		return reviewRepository
-				.findById(reviewId)
-				.flatMap(review -> {
-						review.setRating(reviewCreateRequestDto.rating());
-						review.setComment(reviewCreateRequestDto.comment());
-						return reviewRepository.save(review);
-					})
-				.flatMap(review -> Mono
+		return reviewRepository.findById(reviewId).flatMap(review -> {
+			review.setRating(reviewCreateRequestDto.rating());
+			review.setComment(reviewCreateRequestDto.comment());
+			return reviewRepository.save(review);
+		}).flatMap(review -> Mono
 				.zip(fetchReviewWithCustomer(review),
 						reviewRepositoryCustom.findAverageRatingByProductId(review.getProductId()).flatMap(
 								avgRating -> productClient.callUpdateAvgRating(review.getProductId(), avgRating)))
@@ -103,13 +109,10 @@ public class ReviewServiceImpl implements ReviewService {
 	@Override
 	public Mono<ReviewResponseDto> getReviewById(String reviewId) {
 		// TODO Auto-generated method stub
-		return reviewRepository
-				.findById(reviewId)
-				.switchIfEmpty(Mono.error(new RuntimeException("Review not found")))
+		return reviewRepository.findById(reviewId).switchIfEmpty(Mono.error(new RuntimeException("Review not found")))
 				.flatMap(this::fetchReviewWithCustomer)
 				.doOnSuccess(review -> log.info("Fetched review with ID: {}", reviewId))
-				.doOnError(error -> log.error("Error fetching review with ID: {}", reviewId, error))
-				;
+				.doOnError(error -> log.error("Error fetching review with ID: {}", reviewId, error));
 	}
 
 	@Override
@@ -119,7 +122,7 @@ public class ReviewServiceImpl implements ReviewService {
 				.doOnSuccess(averageRating -> log.info("Fetched average rating for product ID: {}", productId))
 				.doOnError(error -> log.error("Error fetching average rating for product ID: {}", productId, error));
 	}
-	
+
 	private Mono<ReviewResponseDto> fetchReviewWithCustomer(Review review) {
 		Mono<UserResponseDTO> customerResponse = userClient.getUserById(review.getCustomerId());
 		return customerResponse.map(user -> {

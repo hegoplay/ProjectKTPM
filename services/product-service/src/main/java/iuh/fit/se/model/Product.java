@@ -31,8 +31,10 @@ public class Product implements Serializable{
 	String productId;
 	@Indexed
 	String productName;
+	@Indexed
 	Double price;
 	Integer stock;
+	@Indexed
 	Integer soldCount;
 	String description;
 	
@@ -54,6 +56,7 @@ public class Product implements Serializable{
 	
 	@CreatedDate
     @Field("created_at")
+	@Indexed
     LocalDateTime createdAt;
 
     @LastModifiedDate

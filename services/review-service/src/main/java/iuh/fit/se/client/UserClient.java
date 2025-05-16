@@ -6,9 +6,11 @@ import org.springframework.stereotype.Component;
 import iuh.fit.se.dto.user.CustomerResponseDTO;
 import iuh.fit.se.dto.user.UserResponseDTO;
 import iuh.fit.se.dto.user.VendorResponseDTO;
+import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 
 @Component
+@Slf4j
 public class UserClient {
 	private final WebClient webClient;
 
@@ -22,7 +24,13 @@ public class UserClient {
 	        .retrieve()
 	        .bodyToMono(UserResponseDTO.class)
 	        .onErrorResume(e -> {
-	        	return Mono.error(new RuntimeException("Failed to fetch user: " + e.getMessage()));
+	        	log.error("Error occurred while fetching user: " + e.getMessage());
+	        	log.info("TEST AGAIN");
+	        	UserResponseDTO userResponseDTO = UserResponseDTO.builder()
+	        			.userId(userId)
+	        			.build();
+	        	log.info("User not found, returning empty user response: {}", userResponseDTO);
+	        	return Mono.just(userResponseDTO);
 	        });
 	}
 	
