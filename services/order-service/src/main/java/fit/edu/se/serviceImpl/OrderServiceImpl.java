@@ -214,13 +214,18 @@ public class OrderServiceImpl implements OrderService {
 		
 		Mono<Order> order = orderRepository.findById(orderId);
 		return orderToOrderResponseDto(order)
-				.flatMap(dto -> voucherClient
+				.flatMap(dto -> {
+					if (dto.getVoucherId() == null) {
+						return Mono.just(orderMapper.toOrderConcreteResponseDto(dto));
+					}
+					return voucherClient
 						.getVoucherById(dto.getVoucherId())
 						.map(voucher -> {
 							OrderConcreteResponseDto concreteDto = orderMapper.toOrderConcreteResponseDto(dto);
 							concreteDto.setVoucher(voucher);
 							return concreteDto;
-						}))
+						});
+				})
 				.switchIfEmpty(Mono.error(new RuntimeException("Order not found: " + orderId)));
 		
 	}
