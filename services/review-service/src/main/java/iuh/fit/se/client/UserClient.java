@@ -25,7 +25,11 @@ public class UserClient {
 	        .bodyToMono(UserResponseDTO.class)
 	        .onErrorResume(e -> {
 	        	log.error("Error occurred while fetching user: " + e.getMessage());
-	        	return Mono.just(UserResponseDTO.builder().build());
+	        	UserResponseDTO userResponseDTO = UserResponseDTO.builder()
+	        			.userId(userId)
+	        			.build();
+	        	log.info("User not found, returning empty user response: {}", userResponseDTO);
+	        	return Mono.just(userResponseDTO);
 	        });
 	}
 	
