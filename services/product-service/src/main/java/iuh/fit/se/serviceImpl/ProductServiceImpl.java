@@ -352,7 +352,7 @@ public class ProductServiceImpl implements ProductService {
 				.flatMap(product -> {
 					product.setStock(product.getStock() + quantity);
 					if (quantity < 0) {
-						product.setSoldCount(product.getSoldCount() + quantity);
+						product.setSoldCount(product.getSoldCount() - quantity);
 					}
 					return productTemplate.save(product.getProductId(), product);
 				}).then();
