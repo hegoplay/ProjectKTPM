@@ -59,7 +59,7 @@ public class VoucherServiceImpl implements VoucherService{
 		// TODO Auto-generated method stub
 		Optional<Voucher> voucher = voucherRepository.findById(voucherId);
 		if (voucher.isPresent()) {
-			Voucher voucherToUpdate = voucherMapper.toVoucher(voucherCreateRequestDto);
+			Voucher voucherToUpdate = voucherMapper.toVoucher(voucher.get(), voucherCreateRequestDto);
 			voucherToUpdate.setVoucherId(voucherId);
 			voucherRepository.save(voucherToUpdate);
 			VoucherResponseDto voucherResponseDto = voucherMapper.toVoucherResponseDto(voucherToUpdate);
