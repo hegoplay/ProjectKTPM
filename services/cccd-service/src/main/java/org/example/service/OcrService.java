@@ -16,6 +16,11 @@ import java.util.stream.Collectors;
 @Service
 public class OcrService {
 
+	
+	 static {
+	        System.setProperty("jna.library.path", "/usr/lib/x86_64-linux-gnu/");
+	    }
+	 	
     public BufferedImage preprocessImage(File imageFile) throws IOException {
         BufferedImage image = ImageIO.read(imageFile);
 
