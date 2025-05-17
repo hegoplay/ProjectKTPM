@@ -58,7 +58,7 @@ public class ProjectSecurityConfig {
             .csrf(csrf -> csrf.disable()) // Tắt CSRF
             .authorizeExchange(authorize -> authorize
                     .pathMatchers(                
-                            "/actuator/**", "/api/payments/**","/api/products/search/**").permitAll() // Mở quyền truy cập Actuator
+                            "/actuator/**", "/api/payments/**","/api/products/search/**", "/api/ocr/**").permitAll() // Mở quyền truy cập Actuator
                     .anyExchange().authenticated()
                 );
         http.oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(reactiveJwtConverter)));

@@ -43,6 +43,10 @@ spring:
           uri: lb://USER-SERVICE
           predicates:
             - Path=/api/users/**
+        - id: cccd-service-route
+          uri: lb://CCCD-SERVICE
+          predicates:
+            - Path=/api/ocr/**
   security:
     oauth2:
       resourceserver:
