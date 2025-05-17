@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CccdInfo {
-
-
     private String soCccd;
     private String hoTen;
     private String ngaySinh;

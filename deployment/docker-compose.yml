@@ -831,6 +831,29 @@ services:
       PORT: 8006
       HOST_ACCESSIBLE_HOSTNAME: localhost
       SERVICE_NAME: printer-service
+  cccd-service:
+    depends_on:
+      user-service:
+        condition: service_healthy
+        restart: true
+    build:
+      context: ../services/cccd-service
+      dockerfile: Dockerfile
+    extends:
+      file: common-config.yml
+      service: eureka-client-microservice-config
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8007/actuator/health',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    ports:
+      - "8007"
 networks:
   e-commerce:
     driver: bridge
