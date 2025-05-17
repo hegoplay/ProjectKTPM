@@ -16,11 +16,6 @@ import java.util.stream.Collectors;
 @Service
 public class OcrService {
 
-	
-	 static {
-	        System.setProperty("jna.library.path", "/usr/lib/x86_64-linux-gnu/");
-	    }
-	 	
     public BufferedImage preprocessImage(File imageFile) throws IOException {
         BufferedImage image = ImageIO.read(imageFile);
 
@@ -52,7 +47,10 @@ public class OcrService {
         ImageIO.write(processedImage, "jpg", tempFile);
 
         net.sourceforge.tess4j.Tesseract tesseract = new net.sourceforge.tess4j.Tesseract();
-        tesseract.setDatapath("src/main/resources/tessdata");
+        
+        // Sửa thành đường dẫn từ biến môi trường
+        tesseract.setDatapath(System.getenv("TESSDATA_PREFIX")); // <-- Sửa dòng này
+        
         tesseract.setLanguage("vie");
         try {
             return tesseract.doOCR(tempFile);
@@ -60,6 +58,7 @@ public class OcrService {
             throw new IOException("Lỗi khi thực hiện OCR.", e);
         }
     }
+
 
     public CccdInfo parseCccdInfo(String rawText) {
         CccdInfo info = new CccdInfo();

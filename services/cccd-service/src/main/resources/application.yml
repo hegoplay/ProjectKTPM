@@ -2,7 +2,7 @@ spring:
   application:
     name: cccd-service
   codec:
-      max-in-memory-size: 20MB  # Giới hạn bộ nhớ tối đa cho dữ liệu multipart
+    max-in-memory-size: 20MB # Giới hạn bộ nhớ tối đa cho dữ liệu multipart
   servlet:
     multipart:
       max-file-size: 20MB
@@ -14,8 +14,8 @@ eureka:
     service-url:
       defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
   instance:
-      prefer-ip-address: true # Use IP address instead of hostname
-      instance-id: ${spring.application.name}:${server.port} # Unique instance ID
+    prefer-ip-address: true # Use IP address instead of hostname
+    instance-id: ${spring.application.name}:${server.port} # Unique instance ID
 #  cloud:
 #    config:
 management:
@@ -38,7 +38,7 @@ management:
     env:
       enabled: true
 
-server: 
+server:
   port: 8007
 
 info:
@@ -46,6 +46,3 @@ info:
     name: "cccd-service"
     description: "Cccd service for Cloning shopee"
     version: "1.0.0"
-
-
-
