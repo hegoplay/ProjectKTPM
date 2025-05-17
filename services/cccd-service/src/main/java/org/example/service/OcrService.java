@@ -48,14 +48,20 @@ public class OcrService {
 
         net.sourceforge.tess4j.Tesseract tesseract = new net.sourceforge.tess4j.Tesseract();
         
-        // Sửa thành đường dẫn từ biến môi trường
-        tesseract.setDatapath(System.getenv("TESSDATA_PREFIX")); // <-- Sửa dòng này
+        // Xác định đường dẫn tessdata linh hoạt
+        String tessDataPath = System.getenv("TESSDATA_PREFIX");
+        if (tessDataPath == null) {
+            // Dùng đường dẫn mặc định khi chạy local
+            tessDataPath = new File("src/main/resources/tessdata").getAbsolutePath();
+        }
+        System.out.println("Using TESSDATA_PREFIX: " + tessDataPath); // Log để debug
+        tesseract.setDatapath(tessDataPath);
         
         tesseract.setLanguage("vie");
         try {
             return tesseract.doOCR(tempFile);
         } catch (net.sourceforge.tess4j.TesseractException e) {
-            throw new IOException("Lỗi khi thực hiện OCR.", e);
+            throw new IOException("Lỗi khi thực hiện OCR: " + e.getMessage(), e);
         }
     }
 
