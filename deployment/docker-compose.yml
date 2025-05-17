@@ -353,7 +353,7 @@ services:
       - "27017"
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 5s
+      interval: 20s
       timeout: 5s
       retries: 3
       start_period: 5s
@@ -387,7 +387,7 @@ services:
       - ./db-volume/voucher-mongo-data:/data/db
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 5s
+      interval: 20s
       timeout: 5s
       retries: 3
       start_period: 5s
@@ -401,7 +401,7 @@ services:
       - "27017"
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 5s
+      interval: 20s
       timeout: 5s
       retries: 3
       start_period: 5s
@@ -443,7 +443,7 @@ services:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 5s
       timeout: 5s
-      retries: 3
+      retries: 7
       start_period: 5s
 
   eureka-server:
