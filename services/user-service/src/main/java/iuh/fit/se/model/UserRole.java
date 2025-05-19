@@ -14,8 +14,4 @@ import lombok.NoArgsConstructor;
 public class UserRole {
     private String realmId;
     private String roleName;
-    // Getters và setters
-    
-    
-
 }

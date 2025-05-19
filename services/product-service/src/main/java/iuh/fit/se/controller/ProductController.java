@@ -45,7 +45,7 @@ public class ProductController {
                         .body(product));
 	}
 	
-	@GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(value = "/{id}")
 	public Mono<ResponseEntity<ProductResponseDto>> getProductById(@PathVariable String id) {
 		return productService.getProductById(id)
 				.map(product -> ResponseEntity.ok()
@@ -111,11 +111,20 @@ public class ProductController {
             @RequestParam(required = false) String sortKey,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "60") int size) {
-
+		
 		SearchCriteria criteria = new SearchCriteria(productName, minPrice, maxPrice, isNew, minRating, sortKey);
 
         Pageable pageable = PageRequest.of(page, size);
         return productService.searchProducts(criteria, pageable);
     }
-	
+	@GetMapping("/vendors/{vendorId}")
+    public Mono<CustomPage<ProductResponseDto>> searchProductByVendorId(
+    		@PathVariable String vendorId,
+            @RequestParam(defaultValue="") String productName,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        return productService.getProductsByVendorId(vendorId, productName, pageable);
+    }
 }

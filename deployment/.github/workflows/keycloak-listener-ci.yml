@@ -1,0 +1,38 @@
+name: Keycloak Listener CI/CD
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'plugin/keycloak-custom-event-listener/**'  # Chỉ trigger khi thay đổi plugin
+
+jobs:
+  build-and-prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Build plugin
+        working-directory: ./plugin/keycloak-custom-event-listener
+        run: mvn clean package
+
+      - name: Create deployment directory
+        run: mkdir -p deployment/keycloak/keycloak-providers
+
+      - name: Copy JAR to deployment
+        run: |
+          cp plugin/keycloak-custom-event-listener/target/*.jar deployment/keycloak/keycloak-providers/
+          echo "JAR file ready in deployment directory"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: keycloak-provider
+          path: deployment/keycloak/keycloak-providers/*.jar

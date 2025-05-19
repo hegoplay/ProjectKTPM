@@ -1,4 +1,4 @@
-server:
+eserver:
   port: 8080
 
 spring:
@@ -39,7 +39,20 @@ spring:
           uri: lb://PRINTER-SERVICE
           predicates:
             - Path=/api/print-order/**
-
+        - id: user-service-route
+          uri: lb://USER-SERVICE
+          predicates:
+            - Path=/api/users/**
+        - id: cccd-service-route
+          uri: lb://CCCD-SERVICE
+          predicates:
+            - Path=/api/ocr/**
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI:http://localhost:8180/realms/demo}
+          jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://localhost:8180/realms/demo/protocol/openid-connect/certs}
 logging:
   level:
     root: INFO
@@ -71,25 +84,36 @@ info:
     name: "demo"
     description: "Demo keycloak"
     version: "1.0.0"
-      
+
 cors:
   allowed-origins:
-    - http://localhost:8080
     - "*"
   allowed-methods:
     - GET
     - POST
     - PUT
     - DELETE
-    
+    - OPTIONS 
+
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
   instance:
     prefer-ip-address: true
 
 resilience4j:
+  retry:
+    instances:
+      productServiceRetry:
+        maxAttempts: 3
+        waitDuration: 1000
+        retryExceptions:
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+        ignoreExceptions:
+          - java.lang.IllegalArgumentException
+  
   circuitbreaker:
     instances:
       productCircuitBreaker:

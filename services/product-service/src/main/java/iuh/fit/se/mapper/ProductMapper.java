@@ -1,10 +1,13 @@
 package iuh.fit.se.mapper;
 
+import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import iuh.fit.se.dto.product.ProductResponseDto;
+import iuh.fit.se.dto.product.ProductUpdateRequestDto;
 import iuh.fit.se.model.Product;
 
 @Mapper(componentModel = "spring")
@@ -23,4 +26,10 @@ public interface ProductMapper {
 	
 	@Mapping(target = "images", ignore = true)
 	Product injectProduct(@MappingTarget Product product, iuh.fit.se.dto.product.ProductCreateRequestDto dto);
+	
+	// Convert from ProductUpdateRequestDto to SanPham
+	@Mapping(target = "productId", ignore = true) // Ignore the id field in the target entity
+	@Mapping(target = "images", ignore = true) // Ignore the images field in the target entity
+// if null ignore
+	void updateFromDto(ProductUpdateRequestDto dto, @MappingTarget Product product);
 }

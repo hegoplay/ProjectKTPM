@@ -1,13 +1,14 @@
 package iuh.fit.se.model;
 
 import lombok.Data;
-import java.util.Date;
+
+import java.time.LocalDate;
 
 @Data
 public class BankAccount {
-    private String accountNumber;
-    private Date expiryDate;
-    private String accountHolderName;
-    private String billingAddress;
-    private double balance;
+    private String bankNumber;
+    private LocalDate dueDate;
+    private String ownerName;
+    private String address;
+    private Integer zipCode;
 }

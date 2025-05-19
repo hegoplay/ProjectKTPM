@@ -2,6 +2,7 @@ package fit.edu.se.dto.order;
 
 import java.time.LocalDateTime;
 
+import fit.edu.se.dto.user.VendorResponseDto;
 import fit.edu.se.model.OrderState;
 
 @lombok.AllArgsConstructor
@@ -14,7 +15,7 @@ public class OrderResponseDto {
 //	chỉ lấy tên người
 	String customerId;
 //	chỉ lên tên người
-	String vendorId;
+	VendorResponseDto vendor;
 	String notes;
 	LocalDateTime estimatedDeliveryTime;
 	AddressResponseDto deliveryAddress;

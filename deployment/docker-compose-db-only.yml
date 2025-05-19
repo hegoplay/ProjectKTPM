@@ -1,4 +1,5 @@
 services:
+  
   product-mongo-db:
     container_name: product-mongo-db-review
     extends:
@@ -41,35 +42,49 @@ services:
   #     timeout: 5s
   #     retries: 3
   #     start_period: 5s
-  order-mysql-db:
-    container_name: order-mysql-db-review
-    extends:
-      file: common-config.yml
-      service: network-deploy-service
-    image: mysql:9.3.0
-    ports:
-      - "3306:3306"
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: order-service
-      MYSQL_USER: username
-      MYSQL_PASSWORD: password
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 5s
-      timeout: 5s
-      retries: 3
-      start_period: 5s
-    volumes:
-      - ./schema/order/init.sql:/docker-entrypoint-initdb.d/init.sql
-  voucher-mongodb:
-    container_name: voucher-mongo-db-review
+  # order-mysql-db:
+  #   container_name: order-mysql-db-review
+  #   extends:
+  #     file: common-config.yml
+  #     service: network-deploy-service
+  #   image: mysql:9.3.0
+  #   ports:
+  #     - "3306:3306"
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: root
+  #     MYSQL_DATABASE: order-service
+  #     MYSQL_USER: username
+  #     MYSQL_PASSWORD: password
+  #   healthcheck:
+  #     test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 5s
+  #   volumes:
+  #     - ./schema/order/init.sql:/docker-entrypoint-initdb.d/init.sql
+  # voucher-mongodb:
+  #   container_name: voucher-mongo-db-review
+  #   extends:
+  #     file: common-config.yml
+  #     service: network-deploy-service
+  #   image: mongo
+  #   ports:
+  #     - "27020:27017"
+  #   healthcheck:
+  #     test: ["CMD","mongosh", "--eval", "db.adminCommand('ping')"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 5s
+  user-mongo-db:
+    container_name: user-mongo-db-review
     extends:
       file: common-config.yml
       service: network-deploy-service
     image: mongo
     ports:
-      - "27020:27017"
+      - "27021:27017"
     healthcheck:
       test: ["CMD","mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 5s
@@ -78,6 +93,9 @@ services:
       start_period: 5s
   rabbitmq:
     image: rabbitmq:4.1.0-management
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
     ports:
       - "5672:5672" # AMQP port
       - "15672:15672" # Management UI
@@ -92,9 +110,8 @@ services:
   redis:
     image: redis:7.4.3-alpine
     container_name: redis-container
-    extends:
-      file: common-config.yml
-      service: network-deploy-service
+    networks:
+      - e-commerce
     ports:
       - "6379:6379"
     healthcheck:
@@ -103,8 +120,33 @@ services:
       timeout: 5s
       retries: 3
       start_period: 5s
-  
-  
+  keycloak:
+    container_name: user-keycloak-review
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+    image: keycloak/keycloak:26.2
+    ports:
+      - "8180:8180"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HTTP_ENABLED: true
+      KC_HTTP_PORT: 8180
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8180/auth/realms/master"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - ./keycloak/keycloak-realm/:/opt/keycloak/data/import/
+      - ./keycloak/keycloak-data:/opt/keycloak/data
+      - ./keycloak/keycloak-providers:/opt/keycloak/providers
+    command: ["start-dev", "--import-realm"]
 networks:
   e-commerce:
     driver: bridge

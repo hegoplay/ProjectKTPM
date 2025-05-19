@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,6 +21,7 @@ import fit.edu.se.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
+import reactor.util.context.Context;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -33,11 +35,6 @@ public class OrderController {
 	public Mono<Long> getCountOrder() {
 		return orderService.getCountOrder();
 	}
-//	@GetMapping(path = "/{id}/status")
-//	public Mono<OrderState> getOrderStatus(@PathVariable String id) {
-//		return orderService.getOrderById(id)
-//				.map(order -> order.getOrderState());
-//	}
 	
 	@GetMapping(path = "/{id}")
 	public Mono<OrderConcreteResponseDto> getOrder(@PathVariable String id) {
@@ -50,9 +47,13 @@ public class OrderController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) OrderState orderState
+//            @RequestHeader("Authorization") String authHeader
 		) {
+//		String jwt = authHeader.replace("Bearer ", "");
+		
 		return orderService.getPageOrderByVendorId(vendorId, page, size, orderState)
 				.map(customPage -> ResponseEntity.ok(customPage))
+//				.contextWrite(Context.of("jwt", jwt))
 				.defaultIfEmpty(ResponseEntity.notFound().build());
 	}
 	

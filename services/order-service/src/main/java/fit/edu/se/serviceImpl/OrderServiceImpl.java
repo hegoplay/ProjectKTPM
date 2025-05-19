@@ -13,6 +13,7 @@ import org.springframework.transaction.ReactiveTransactionManager;
 import org.springframework.transaction.reactive.TransactionalOperator;
 
 import fit.edu.se.client.ProductClient;
+import fit.edu.se.client.UserClient;
 import fit.edu.se.client.VoucherClient;
 import fit.edu.se.config.RabbitMQConfig;
 import fit.edu.se.dto.CustomPage;
@@ -22,6 +23,7 @@ import fit.edu.se.dto.order.OrderDetailResponseDto;
 import fit.edu.se.dto.order.OrderRequestDto;
 import fit.edu.se.dto.order.OrderResponseDto;
 import fit.edu.se.dto.product.ProductResponseDto;
+import fit.edu.se.dto.user.VendorResponseDto;
 import fit.edu.se.dto.voucher.VoucherEnum;
 import fit.edu.se.mapper.AddressMapper;
 import fit.edu.se.mapper.OrderDetailMapper;
@@ -58,6 +60,8 @@ public class OrderServiceImpl implements OrderService {
 	private final ProductClient productClient;
 	private final RedissonReactiveClient redissonReactiveClient;
 	private final VoucherClient voucherClient;
+	private final UserClient userClient;
+	
 	private String ORDER_CREATE_REQUEST_MAP = "order_create_request_map";
 	private RMapReactive<String, OrderRequestDto> orderCreateRequestMap;
 	private final ReactiveTransactionManager transactionManager;
@@ -89,7 +93,7 @@ public class OrderServiceImpl implements OrderService {
 							});
 				}).collectList()
 						.flatMap(products -> {
-							if (dto.getTotalPrice() == null) {
+							if (dto.getVoucherId() != null) {
 								return voucherClient.getVoucherById(dto.getVoucherId())
 										.switchIfEmpty(Mono.error(
 												new RuntimeException("Voucher not found: " + dto.getVoucherId())))
@@ -210,13 +214,18 @@ public class OrderServiceImpl implements OrderService {
 		
 		Mono<Order> order = orderRepository.findById(orderId);
 		return orderToOrderResponseDto(order)
-				.flatMap(dto -> voucherClient
+				.flatMap(dto -> {
+					if (dto.getVoucherId() == null) {
+						return Mono.just(orderMapper.toOrderConcreteResponseDto(dto));
+					}
+					return voucherClient
 						.getVoucherById(dto.getVoucherId())
 						.map(voucher -> {
 							OrderConcreteResponseDto concreteDto = orderMapper.toOrderConcreteResponseDto(dto);
 							concreteDto.setVoucher(voucher);
 							return concreteDto;
-						}))
+						});
+				})
 				.switchIfEmpty(Mono.error(new RuntimeException("Order not found: " + orderId)));
 		
 	}
@@ -230,13 +239,15 @@ public class OrderServiceImpl implements OrderService {
 					orderDetailRepository.findByOrderId(o.getOrderId())
 					.map(orderDetailMapper::toOrderDetailResponseDto)
 					.collectList();
-			return Mono.zip(addressMono, orderDetailsMono)
+			Mono<VendorResponseDto> vendorDto = userClient.getVendorById(o.getVendorId());
+			return Mono.zip(addressMono, orderDetailsMono,vendorDto)
 					.map(tuple -> {
 						AddressResponseDto address = tuple.getT1();
 						List<OrderDetailResponseDto> orderDetails = tuple.getT2();
 						OrderResponseDto dto = orderMapper.toOrderResponseDto(o);
 						dto.setDeliveryAddress(address);
 						dto.setOrderDetails(orderDetails);
+						dto.setVendor(tuple.getT3());
 						return dto;
 					});
 		});
@@ -287,16 +298,8 @@ public class OrderServiceImpl implements OrderService {
 		
 		
 		Flux<OrderResponseDto> orderDtoFlux = orderFlux
-				.flatMap(order -> addressRepository
-					.findById(order.getAddressId())
-					.map(address -> {
-							OrderResponseDto dto = orderMapper.toOrderResponseDto(order);
-							AddressResponseDto arDto = addressMapper.toAddressResponseDto(address);
-							dto.setDeliveryAddress(arDto);
-							return dto;
-						})
-					.switchIfEmpty(Mono.error(new RuntimeException("Không tìm thấy thông tin địa chỉ")))
-				);
+				.flatMap(order -> orderToOrderResponseDto(Mono.just(order))
+		);
 		return fluxToCustomPage(orderDtoFlux,totalElementsMono, page, size);
 //		.switchIfEmpty(Mono.error(new RuntimeException("Order not found for customerId: " + customerId)));
 	}
@@ -324,16 +327,9 @@ public class OrderServiceImpl implements OrderService {
 			totalElementsMono = orderRepository.countByVendorIdAndOrderState(vendorId, orderState.toString());
 		}
 		
-		Flux<OrderResponseDto> orderDtoFlux = orderFlux.flatMap(order -> addressRepository
-				.findById(order.getAddressId())
-				.map(address -> {
-					OrderResponseDto dto = orderMapper.toOrderResponseDto(order);
-					AddressResponseDto arDto = addressMapper.toAddressResponseDto(address);
-					dto.setDeliveryAddress(arDto);
-					return dto;
-				})
-				.switchIfEmpty(Mono.error(new RuntimeException("Không tìm thấy thông tin địa chỉ"))));
-//		.switchIfEmpty(Mono.error(new RuntimeException("Order not found for vendorId: " + vendorId)));
+		Flux<OrderResponseDto> orderDtoFlux = orderFlux
+				.flatMap(order -> orderToOrderResponseDto(Mono.just(order))
+		);
 		return fluxToCustomPage(orderDtoFlux,totalElementsMono, page, size);
 	}
 

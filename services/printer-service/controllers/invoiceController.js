@@ -90,7 +90,7 @@ exports.generateInvoicePdf = async (req, res) => {
             content: [
                 { text: 'HÓA ĐƠN BÁN HÀNG', style: 'header', alignment: 'center' },
                 { text: `Mã đơn hàng: ${orderData.orderId || 'N/A'}`, style: 'subheader' },
-                { text: `Ngày tạo: ${formatDate(orderData.createAt)}`, style: 'subheader', margin: [0, 0, 0, 20] }, // top, right, bottom, left
+                { text: `Ngày tạo: ${formatDate(orderData.createdAt)}`, style: 'subheader', margin: [0, 0, 0, 20] }, // top, right, bottom, left
 
                 {
                     columns: [
@@ -107,7 +107,9 @@ exports.generateInvoicePdf = async (req, res) => {
                             width: '*',
                             text: [
                                 { text: 'Thông tin cửa hàng (Vendor):\n', style: 'subheader2' },
-                                `Mã cửa hàng: ${orderData.vendorId || 'N/A'}\n`,
+                                `Tên cửa hàng: ${orderData.vendor.shopName || 'N/A'}\n`,
+                                `Chủ cửa hàng: ${orderData.vendor.fullName || 'N/A'}\n`,
+
                                 // Thêm các thông tin khác của vendor nếu có
                             ],
                             alignment: 'right'
