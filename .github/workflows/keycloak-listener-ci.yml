@@ -3,8 +3,6 @@ name: Keycloak Listener CI/CD
 on:
   push:
     branches: [ main ]
-    paths:
-      - 'plugin/keycloak-custom-event-listener/**'  # Chỉ trigger khi thay đổi plugin
 
 jobs:
   build-and-prepare:
@@ -26,10 +24,11 @@ jobs:
       - name: Create deployment directory
         run: mkdir -p deployment/keycloak/keycloak-providers
 
-      - name: Copy JAR to deployment
+      - name: Verify JAR exists
         run: |
-          cp plugin/keycloak-custom-event-listener/target/*.jar deployment/keycloak/keycloak-providers/
-          echo "JAR file ready in deployment directory"
+          ls -l plugin/keycloak-custom-event-listener/target/  # Kiểm tra file JAR mới
+          mkdir -p deployment/keycloak/keycloak-providers
+          cp plugin/keycloak-custom-event-listener/target/keycloak-custom-event-listener.jar deployment/keycloak/keycloak-providers/
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
