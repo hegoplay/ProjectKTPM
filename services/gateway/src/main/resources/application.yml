@@ -103,6 +103,17 @@ eureka:
     prefer-ip-address: true
 
 resilience4j:
+  retry:
+    instances:
+      productServiceRetry:
+        maxAttempts: 3
+        waitDuration: 1000
+        retryExceptions:
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+        ignoreExceptions:
+          - java.lang.IllegalArgumentException
+  
   circuitbreaker:
     instances:
       productCircuitBreaker:

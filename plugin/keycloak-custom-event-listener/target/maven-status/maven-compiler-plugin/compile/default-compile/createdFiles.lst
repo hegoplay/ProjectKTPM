@@ -1,0 +1,4 @@
+iuh/fit/se/entity/DeleteUserEvent.class
+iuh/fit/se/provider/CustomEventListenerProvider.class
+iuh/fit/se/entity/UserEvent.class
+iuh/fit/se/provider/CustomEventListenerProviderFactory.class
