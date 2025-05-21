@@ -9,7 +9,7 @@ import reactor.core.publisher.Mono;
 public class RateLimiterConfig {
     
     // Giới hạn rate theo user (dùng cho client-side)
-    @Bean
+	@Bean("userKeyResolver")
     KeyResolver userKeyResolver() {
         return exchange -> {
             // Lấy userId từ JWT token hoặc header
@@ -22,7 +22,7 @@ public class RateLimiterConfig {
     }
     
     // Giới hạn rate theo IP (dùng cho server-side)
-    @Bean
+	@Bean("ipKeyResolver")
     KeyResolver ipKeyResolver() {
         return exchange -> {
             String ip = exchange.getRequest().getRemoteAddress().getAddress().getHostAddress();
