@@ -1,6 +1,7 @@
 package iuh.fit.se.config;
 
 import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
+import org.springframework.cloud.gateway.filter.ratelimit.RedisRateLimiter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -33,5 +34,20 @@ public class RateLimiterConfig {
         };
     }
     
-    // Có thể thêm các KeyResolver khác nếu cần
+	@Bean(name = "product-rate-limiter-config")
+	@Primary
+    RedisRateLimiter productRateLimiter() {
+        return new RedisRateLimiter(30, 30, 1);
+    }
+
+    @Bean(name = "review-rate-limiter-config")
+    RedisRateLimiter reviewRateLimiter() {
+        return new RedisRateLimiter(30, 30, 1);
+    }
+    
+    @Bean(name = "global-rate-config")
+    RedisRateLimiter globalRateLimiter() {
+        // 100 requests per 10 seconds
+        return new RedisRateLimiter(100, 100, 1);
+    }
 }

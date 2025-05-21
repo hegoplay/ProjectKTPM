@@ -54,8 +54,11 @@ spring:
           filters:
             - name: RequestRateLimiter
               args:
-                rate-limiter: "productServiceRateLimiter"
-                key-resolver: "#{@userKeyResolver}"
+                redis-rate-limiter.replenishRate: 30   # Số request cho phép trong khoảng thời gian
+                redis-rate-limiter.burstCapacity: 30   # Số request tối đa có thể burst
+                redis-rate-limiter.requestedTokens: 1   # Số token tiêu thụ mỗi request
+                key-resolver: "#{@userKeyResolver}"    # Phân biệt limit theo user
+                redis-rate-limiter.config: "product-rate-limiter-config"
             - name: Resilience4J
               args:
                 name: productServiceRateLimiter
@@ -67,8 +70,12 @@ spring:
           filters:
             - name: RequestRateLimiter
               args:
-                rate-limiter: "reviewServiceRateLimiter"
+                redis-rate-limiter.replenishRate: 30
+                redis-rate-limiter.burstCapacity: 30
+                redis-rate-limiter.requestedTokens: 1
                 key-resolver: "#{@userKeyResolver}"
+                redis-rate-limiter.config: "review-rate-limiter-config"
+                
         - id: cart-service-route
           uri: lb://CART-DETAIL-SERVICE
           predicates:
@@ -104,8 +111,11 @@ spring:
           filters:
             - name: RequestRateLimiter
               args:
-                rate-limiter: "globalRateLimiter"
-                key-resolver: "#{@ipKeyResolver}"
+                redis-rate-limiter.replenishRate: 100  # 100 requests
+                redis-rate-limiter.burstCapacity: 100   # Burst capacity
+                redis-rate-limiter.requestedTokens: 1   # Tokens per request
+                key-resolver: "#{@ipKeyResolver}"      # Limit theo IP
+                redis-rate-limiter-config: "global-rate-config"
   security:
     oauth2:
       resourceserver:
