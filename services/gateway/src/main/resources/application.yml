@@ -44,10 +44,6 @@ spring:
                 redis-rate-limiter.requestedTokens: 1   # Số token tiêu thụ mỗi request
                 key-resolver: "#{@userKeyResolver}"    # Phân biệt limit theo user
                 redis-rate-limiter.config: "product-rate-limiter-config"
-            - name: CircuitBreaker
-              args:
-                name: productServiceRateLimiter
-                fallbackUri: forward:/fallback/product
         - id: review-service-route
           uri: lb://REVIEW-SERVICE
           predicates:
