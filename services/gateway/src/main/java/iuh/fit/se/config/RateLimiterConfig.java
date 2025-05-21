@@ -37,12 +37,12 @@ public class RateLimiterConfig {
 	@Bean(name = "product-rate-limiter-config")
 	@Primary
     RedisRateLimiter productRateLimiter() {
-        return new RedisRateLimiter(30, 30, 1);
+        return new RedisRateLimiter(1, 10, 1);
     }
 
     @Bean(name = "review-rate-limiter-config")
     RedisRateLimiter reviewRateLimiter() {
-        return new RedisRateLimiter(30, 30, 1);
+        return new RedisRateLimiter(1, 10, 1);
     }
     
     @Bean(name = "global-rate-config")

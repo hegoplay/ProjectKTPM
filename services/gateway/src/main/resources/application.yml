@@ -39,8 +39,8 @@ spring:
           filters:
             - name: RequestRateLimiter
               args:
-                redis-rate-limiter.replenishRate: 30   # Số request cho phép trong khoảng thời gian
-                redis-rate-limiter.burstCapacity: 30   # Số request tối đa có thể burst
+                redis-rate-limiter.replenishRate: 1   # Số request cho phép trong khoảng thời gian
+                redis-rate-limiter.burstCapacity: 10   # Số request tối đa có thể burst
                 redis-rate-limiter.requestedTokens: 1   # Số token tiêu thụ mỗi request
                 key-resolver: "#{@userKeyResolver}"    # Phân biệt limit theo user
                 redis-rate-limiter.config: "product-rate-limiter-config"
@@ -51,8 +51,8 @@ spring:
           filters:
             - name: RequestRateLimiter
               args:
-                redis-rate-limiter.replenishRate: 30
-                redis-rate-limiter.burstCapacity: 30
+                redis-rate-limiter.replenishRate: 1
+                redis-rate-limiter.burstCapacity: 10
                 redis-rate-limiter.requestedTokens: 1
                 key-resolver: "#{@userKeyResolver}"
                 redis-rate-limiter.config: "review-rate-limiter-config"
