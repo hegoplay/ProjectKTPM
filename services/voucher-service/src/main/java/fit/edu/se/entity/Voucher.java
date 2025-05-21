@@ -23,7 +23,6 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Voucher implements Serializable {
-	
 	private static final long serialVersionUID = 5027259941516372362L;
 	@Id
 	String voucherId;

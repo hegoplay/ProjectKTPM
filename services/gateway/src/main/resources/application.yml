@@ -1,6 +1,42 @@
-eserver:
+server:
   port: 8080
 
+resilience4j:
+  retry:
+    instances:
+      productServiceRetry:
+        maxAttempts: 3
+        waitDuration: 1000
+        retryExceptions:
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+        ignoreExceptions:
+          - java.lang.IllegalArgumentException
+  ratelimiter:
+    instances:
+      # Client-side rate limiting (per service)
+      productServiceRateLimiter:
+        limitForPeriod: 30
+        limitRefreshPeriod: 10s
+        timeoutDuration: 0
+      reviewServiceRateLimiter:
+        limitForPeriod: 30
+        limitRefreshPeriod: 5s
+        timeoutDuration: 0
+      globalRateLimiter:  # Server-side rate limiting (global)
+        limitForPeriod: 100
+        limitRefreshPeriod: 5s
+        timeoutDuration: 0
+  circuitbreaker:
+    instances:
+      productCircuitBreaker:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10000
+        permittedNumberOfCallsInHalfOpenState: 5
+        registerHealthIndicator: true
+        allowHealthIndicatorToFail: true
+  
 spring:
   application:
     name: gateway
@@ -15,10 +51,24 @@ spring:
           uri: lb://PRODUCT-SERVICE
           predicates:
             - Path=/api/products/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                rate-limiter: "productServiceRateLimiter"
+                key-resolver: "#{@userKeyResolver}"
+            - name: Resilience4J
+              args:
+                name: productServiceRateLimiter
+                fallbackUri: forward:/fallback/product
         - id: review-service-route
           uri: lb://REVIEW-SERVICE
           predicates:
             - Path=/api/reviews/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                rate-limiter: "reviewServiceRateLimiter"
+                key-resolver: "#{@userKeyResolver}"
         - id: cart-service-route
           uri: lb://CART-DETAIL-SERVICE
           predicates:
@@ -47,12 +97,25 @@ spring:
           uri: lb://CCCD-SERVICE
           predicates:
             - Path=/api/ocr/**
+        - id: global-rate-limiting
+          uri: lb://PRODUCT-SERVICE  # This will be overridden by specific routes
+          predicates:
+            - Path=/api/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                rate-limiter: "globalRateLimiter"
+                key-resolver: "#{@ipKeyResolver}"
   security:
     oauth2:
       resourceserver:
         jwt:
           issuer-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI:http://localhost:8180/realms/demo}
           jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://localhost:8180/realms/demo/protocol/openid-connect/certs}
+  data:
+    redis:
+      host: ${SPRING_REDIS_HOST:localhost}
+      port: ${SPRING_REDIS_PORT:6379}
 logging:
   level:
     root: INFO
@@ -102,24 +165,4 @@ eureka:
   instance:
     prefer-ip-address: true
 
-resilience4j:
-  retry:
-    instances:
-      productServiceRetry:
-        maxAttempts: 3
-        waitDuration: 1000
-        retryExceptions:
-          - java.io.IOException
-          - java.util.concurrent.TimeoutException
-        ignoreExceptions:
-          - java.lang.IllegalArgumentException
-  
-  circuitbreaker:
-    instances:
-      productCircuitBreaker:
-        slidingWindowSize: 10
-        failureRateThreshold: 50
-        waitDurationInOpenState: 10000
-        permittedNumberOfCallsInHalfOpenState: 5
-        registerHealthIndicator: true
-        allowHealthIndicatorToFail: true
+

@@ -499,6 +499,9 @@ services:
       keycloak-server:
         condition: service_healthy
         restart: true
+      redis:
+        condition: service_healthy
+        restart: true
 
     build:
       context: ../services/gateway
@@ -519,6 +522,8 @@ services:
     environment:
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${RESOURCESERVER_JWT_ISSUER_URL}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak-server:8180/realms/demo/protocol/openid-connect/certs
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
     ports:
       - "8080:8080"
 

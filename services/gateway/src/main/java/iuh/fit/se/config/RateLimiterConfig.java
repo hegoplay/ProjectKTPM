@@ -1,0 +1,34 @@
+package iuh.fit.se.config;
+
+import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import reactor.core.publisher.Mono;
+
+@Configuration
+public class RateLimiterConfig {
+    
+    // Giới hạn rate theo user (dùng cho client-side)
+    @Bean
+    KeyResolver userKeyResolver() {
+        return exchange -> {
+            // Lấy userId từ JWT token hoặc header
+            String userId = exchange.getRequest().getHeaders().getFirst("Authorization");
+            if (userId == null || userId.isEmpty()) {
+                userId = "anonymous";
+            }
+            return Mono.just(userId);
+        };
+    }
+    
+    // Giới hạn rate theo IP (dùng cho server-side)
+    @Bean
+    KeyResolver ipKeyResolver() {
+        return exchange -> {
+            String ip = exchange.getRequest().getRemoteAddress().getAddress().getHostAddress();
+            return Mono.just(ip);
+        };
+    }
+    
+    // Có thể thêm các KeyResolver khác nếu cần
+}
