@@ -12,21 +12,6 @@ resilience4j:
           - java.util.concurrent.TimeoutException
         ignoreExceptions:
           - java.lang.IllegalArgumentException
-  ratelimiter:
-    instances:
-      # Client-side rate limiting (per service)
-      productServiceRateLimiter:
-        limitForPeriod: 30
-        limitRefreshPeriod: 10s
-        timeoutDuration: 0
-      reviewServiceRateLimiter:
-        limitForPeriod: 30
-        limitRefreshPeriod: 5s
-        timeoutDuration: 0
-      globalRateLimiter:  # Server-side rate limiting (global)
-        limitForPeriod: 100
-        limitRefreshPeriod: 5s
-        timeoutDuration: 0
   circuitbreaker:
     instances:
       productCircuitBreaker:
